@@ -100,6 +100,8 @@ pub struct FieldDef {
     pub as_type: DataType,
     /// Flags that annotate this field.
     pub flags: Vec<FlagInstance>,
+    /// JSON key for the value when flags make this field an object.
+    pub json_value_key: Option<String>,
     /// Short-name of the metaschema file that defined this field.
     pub source: String,
 }
@@ -284,7 +286,7 @@ pub enum DataType {
     DayTimeDuration,
     YearMonthDuration,
     // Numerics
-    /// Decimal real number → `String` (to preserve precision)
+    /// Decimal real number → `f64`
     Decimal,
     /// Signed integer → `i64`
     Integer,

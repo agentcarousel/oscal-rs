@@ -1,7 +1,7 @@
 //! OSCAL (Open Security Controls Assessment Language) Rust types.
 //!
 //! Types are generated from the official [NIST OSCAL Metaschema][ms] and cover
-//! all seven OSCAL document models. Embedded community catalogs for AI
+//! all eight OSCAL 1.2.3 document models. Embedded community catalogs for AI
 //! governance and security frameworks are available via [`catalogs`].
 //!
 //! [ms]: https://pages.nist.gov/OSCAL/
@@ -31,7 +31,10 @@ pub mod generated;
 mod impls;
 pub mod primitives;
 
-pub use generated::types::Catalog;
+pub use generated::types::{Catalog, MappingCollection};
+
+/// NIST OSCAL model version targeted by the generated Rust types.
+pub const OSCAL_VERSION: &str = "1.2.3";
 pub use primitives::{MarkupLine, MarkupMultiline, UriReference};
 
 /// Load an embedded OSCAL catalog by short name.

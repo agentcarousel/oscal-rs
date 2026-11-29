@@ -15,14 +15,13 @@
 <METASCHEMA xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xmlns="http://csrc.nist.gov/ns/oscal/metaschema/1.0" xsi:schemaLocation="http://csrc.nist.gov/ns/oscal/metaschema/1.0 ../../build/metaschema-xslt/support/metaschema/schema/xml/metaschema.xsd" abstract="yes">
       <schema-name>OSCAL Implementation Common Information</schema-name>
-      <schema-version>1.2.2</schema-version>
+      <schema-version>1.2.3</schema-version>
       <short-name>oscal-implementation-common</short-name>
       <namespace>http://csrc.nist.gov/ns/oscal/1.0</namespace>
       <json-base-uri>http://csrc.nist.gov/ns/oscal</json-base-uri>
-
       <import href="oscal_metadata_metaschema.xml"/>
       <import href="oscal_control-common_metaschema.xml"/>
-      
+
       <!-- ################################################## -->
       <!-- # The System Component and supporting constructs # -->
       <!-- ################################################## -->
@@ -32,7 +31,8 @@
             <define-flag name="uuid" as-type="uuid" required="yes">
                   <formal-name>Component Identifier</formal-name>
                   <!-- Identifier Declaration -->
-                  <description>A <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#machine-oriented">machine-oriented</a>, <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#globally-unique">globally unique</a> identifier with <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#cross-instance">cross-instance</a> scope that can be used to reference this component elsewhere in <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#scope">this or other OSCAL instances</a>. The locally defined <em>UUID</em> of the <code>component</code> can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#consistency">per-subject</a>, which means it should be consistently used to identify the same subject across revisions of the document.</description>
+                  <description>A <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#machine-oriented">machine-oriented</a>, <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#globally-unique">globally unique</a> identifier with <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#cross-instance">cross-instance</a> scope that can be used to reference this component elsewhere in <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#scope">this or other OSCAL instances</a>.
+The locally defined <em>UUID</em> of the <code>component</code> can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#consistency">per-subject</a>, which means it should be consistently used to identify the same subject across revisions of the document.</description>
             </define-flag>
             <flag ref="system-component-type" required="yes">
                   <!-- CHANGED: "component-type" to "type" -->
@@ -93,16 +93,13 @@
                         <enum value="implementation-point">Relative placement of component ('internal' or 'external') to the system.</enum>
                         <enum value="leveraged-authorization-uuid">UUID of the related leveraged-authorization assembly in this SSP.</enum>
                         <enum value="inherited-uuid">UUID of the component as it was assigned in the leveraged system's SSP.</enum>
-
                         <!-- ========================================================================================================== -->
                         <!-- = Changes to the following values need to be synced with component in the SSP and component metaschemas. = -->
                         <!-- CHANGED (BJR): Done -->
                         <!-- ========================================================================================================== -->
                         &allowed-values-component_inventory-item_property-name;
-
                         &allowed-values-component_component_property-name;
                   </allowed-values>
-
                   <allowed-values id="oscal-component-link-rel-values" target="link/@rel" allow-other="yes">
                         <!-- ========================================================================================================== -->
                         <!-- = Changes to the following values need to be synced with component in the SSP and component metaschemas. = -->
@@ -112,7 +109,6 @@
                         <enum value="uses-network">This component uses the network provided by the identified network component.</enum>
                         <enum value="imported-from">The hyperlink identifies a URI pointing to the <code>component</code> in a <code>component-definition</code> that originally defined the <code>component</code>.</enum>
                   </allowed-values>
-
                   <allowed-values id="oscal-component-responsible-role-id-values" target="responsible-role/@role-id" allow-other="yes">
                         <!-- ========================================================================================================== -->
                         <!-- = Changes to the following values need to be synced with component in the SSP and component metaschemas. = -->
@@ -120,70 +116,56 @@
             &allowed-values-responsible-roles-operations;
             &allowed-values-responsible-roles-component-production;
                   </allowed-values>
-
                   <allowed-values id="oscal-component-prop-asset-type-values" target="prop[has-oscal-namespace('http://csrc.nist.gov/ns/oscal') and @name='asset-type']/@value" allow-other="yes">
             &allowed-values-property-name-asset-type-values;
                   </allowed-values>
-
                   <allowed-values id="oscal-component-prop-allows-authenticated-scan-values" target="prop[has-oscal-namespace('http://csrc.nist.gov/ns/oscal') and @name='allows-authenticated-scan']/@value">
                         <enum value="yes">The component allows an authenticated scan.</enum>
                         <enum value="no">The component does not allow an authenticated scan.</enum>
                   </allowed-values>
-
                   <allowed-values id="oscal-component-prop-is-public-values" target="prop[has-oscal-namespace('http://csrc.nist.gov/ns/oscal') and @name='public']/@value">
                         <enum value="yes">The component is publicly accessible.</enum>
                         <enum value="no">The component is not publicly accessible.</enum>
                   </allowed-values>
-
                   <allowed-values id="oscal-component-prop-is-virtual-values" target="prop[has-oscal-namespace('http://csrc.nist.gov/ns/oscal') and @name='virtual']/@value">
                         <enum value="yes">The component is virtualized.</enum>
                         <enum value="no">The component is not virtualized.</enum>
                   </allowed-values>
-
                   <allowed-values id="oscal-component-prop-implementation-point-values" target="prop[has-oscal-namespace('http://csrc.nist.gov/ns/oscal') and @name='implementation-point']/@value">
                         <enum value="internal">The component is implemented within the system boundary.</enum>
                         <enum value="external">The component is implemented outside the system boundary.</enum>
                   </allowed-values>
-
                   <index-has-key id="oscal-component-prop-physical-location" name="index-metadata-location-uuid" target="prop[@name='physical-location']">
                         <key-field target="@value"/>
                   </index-has-key>
-
                   <matches id="oscal-component-inherited-uuid-value-datatype" target="prop[has-oscal-namespace('http://csrc.nist.gov/ns/oscal') and @name='inherited-uuid']/@value" datatype="uuid" />
                   <matches id="oscal-component-release-date-value-datatype" target="prop[has-oscal-namespace('http://csrc.nist.gov/ns/oscal') and @name='release-date']/@value" datatype="date"/>
-
                   <!-- ========================================================================================================== -->
                   <!-- = Changes to the following values need to be synced with component in the SSP and component metaschemas. = -->
                   <!-- ========================================================================================================== -->
-
                   <allowed-values id="oscal-component-hardware-service-software-prop-name-values" target="(.)[@type=('software', 'hardware', 'service')]/prop[has-oscal-namespace('http://csrc.nist.gov/ns/oscal')]/@name">
                         <enum value="vendor-name">The name of the company or organization </enum>
                   </allowed-values>
-
                   <!-- TODO: Add ipv4-subnet property for type='network' - add pattern constraint -->
                   <!-- TODO: Add ipv6-subnet property for type='network' - add pattern constraint -->
-
                   <!-- ========================================================================================================== -->
                   <!-- = VALIDATION: type='validation' constraints                        = -->
                   <!-- ========================================================================================================== -->
                   <allowed-values id="oscal-component-prop-validation-link-rel-values" target="(.)[@type='validation']/link/@rel" allow-other="yes">
                         <enum value="validation-details">A link to an online information provided by the authorizing body.</enum>
                   </allowed-values>
-
                   <!-- ========================================================================================================== -->
                   <!-- = SOFTWARE: type='software' constraints                        = -->
                   <!-- ========================================================================================================== -->
                   <allowed-values id="oscal-component-software-prop-name-values" target="(.)[@type='software']/prop[has-oscal-namespace('http://csrc.nist.gov/ns/oscal')]/@name">
             &allowed-values-component_component_software;
                   </allowed-values>
-
                   <!-- ========================================================================================================== -->
                   <!-- = SERVICE: type='service' constraints                        = -->
                   <!-- ========================================================================================================== -->
                   <allowed-values id="oscal-component-service-link-rel-values" target="(.)[@type='service']/link/@rel" allow-other="yes">
             &allowed-values-component_component_service;
                   </allowed-values>
-
                   <!-- ========================================================================================================== -->
                   <!-- = INTERCONNECTION: type='interconnection' constraints                        = -->
                   <!-- ========================================================================================================== -->
@@ -194,8 +176,8 @@
             &allowed-values-property-name-networked-components;
                   </allowed-values>
                   <allowed-values id="oscal-component-interconnection-service-software-system-prop-name-values" target="(.)[@type=('interconnection', 'service', 'software', 'system')]/prop[has-oscal-namespace('http://csrc.nist.gov/ns/oscal')]/@name">
-            &allowed-values-property-name-networked-components;                        
-                  </allowed-values> 
+            &allowed-values-property-name-networked-components;
+                  </allowed-values>
                   <allowed-values  id="oscal-component-prop-ipaddress-class-values" target="prop[has-oscal-namespace('http://csrc.nist.gov/ns/oscal') and @name=('ipv4-address','ipv6-address')]/@class">
                         <enum value="local">The identified IP address is for this system.</enum>
                         <enum value="remote">The identified IP address is for the remote system to which this system is connected.</enum>
@@ -233,7 +215,6 @@
                   <p>When defining a <code>service</code> component where are relationship to other components is known, one or more <code>link</code> entries with rel values of provided-by and used-by can be used to link to the specific component identifier(s) that provide and use the service respectively.</p>
             </remarks>
       </define-assembly>
-
       <define-flag name="system-component-type" as-type="string">
             <formal-name>Component Type</formal-name>
             <description>A category describing the purpose of the component.</description>
@@ -242,18 +223,17 @@
                         <enum value="this-system">The system as a whole.</enum>
                         <enum value="system">An external system, which may be a leveraged system or the other side of an interconnection.</enum>
                         &allowed-values-component-type;
-                        <enum value="network">A physical or virtual network.</enum>
                   </allowed-values>
             </constraint>
       </define-flag>
-
       <define-assembly name="protocol">
             <formal-name>Service Protocol Information</formal-name>
             <description>Information about the protocol used to provide a service.</description>
             <define-flag name="uuid" as-type="uuid">
                   <formal-name>Service Protocol Information Universally Unique Identifier</formal-name>
                   <!-- Identifier Declaration -->
-                  <description>A <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#machine-oriented">machine-oriented</a>, <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#globally-unique">globally unique</a> identifier with <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#cross-instance">cross-instance</a> scope that can be used to reference this service protocol information elsewhere in <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#scope">this or other OSCAL instances</a>. The locally defined <em>UUID</em> of the <code>service protocol</code> can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#consistency">per-subject</a>, which means it should be consistently used to identify the same subject across revisions of the document.</description>
+                  <description>A <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#machine-oriented">machine-oriented</a>, <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#globally-unique">globally unique</a> identifier with <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#cross-instance">cross-instance</a> scope that can be used to reference this service protocol information elsewhere in <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#scope">this or other OSCAL instances</a>.
+The locally defined <em>UUID</em> of the <code>service protocol</code> can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#consistency">per-subject</a>, which means it should be consistently used to identify the same subject across revisions of the document.</description>
             </define-flag>
             <define-flag name="name">
                   <formal-name>Protocol Name</formal-name>
@@ -332,7 +312,6 @@
                   </service>
             </example>
       </define-assembly>
-
       <define-assembly name="implementation-status">
             <formal-name>Implementation Status</formal-name>
             <description>Indicates the degree to which the a given control is implemented.</description>
@@ -353,7 +332,6 @@
                   <field ref="remarks" in-xml="WITH_WRAPPER" min-occurs="0" max-occurs="1"/>
             </model>
       </define-assembly>
-
       <!-- ############################################# -->
       <!-- # The System User and supporting constructs # -->
       <!-- ############################################# -->
@@ -363,7 +341,8 @@
             <define-flag name="uuid" as-type="uuid" required="yes">
                   <formal-name>User Universally Unique Identifier</formal-name>
                   <!-- Identifier Declaration -->
-                  <description>A <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#machine-oriented">machine-oriented</a>, <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#globally-unique">globally unique</a> identifier with <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#cross-instance">cross-instance</a> scope that can be used to reference this user class elsewhere in <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#scope">this or other OSCAL instances</a>. The locally defined <em>UUID</em> of the <code>system user</code> can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#consistency">per-subject</a>, which means it should be consistently used to identify the same subject across revisions of the document.</description>
+                  <description>A <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#machine-oriented">machine-oriented</a>, <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#globally-unique">globally unique</a> identifier with <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#cross-instance">cross-instance</a> scope that can be used to reference this user class elsewhere in <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#scope">this or other OSCAL instances</a>.
+The locally defined <em>UUID</em> of the <code>system user</code> can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#consistency">per-subject</a>, which means it should be consistently used to identify the same subject across revisions of the document.</description>
             </define-flag>
             <model>
                   <define-field name="title" as-type="markup-line">
@@ -437,7 +416,6 @@
             <formal-name>Functions Performed</formal-name>
             <description>Describes a function performed for a given authorized privilege by this user class.</description>
       </define-field>
-
       <!-- ################################################ -->
       <!-- # The Inventory Item and supporting constructs # -->
       <!-- ################################################ -->
@@ -449,7 +427,8 @@
             <define-flag name="uuid" as-type="uuid" required="yes">
                   <formal-name>Inventory Item Universally Unique Identifier</formal-name>
                   <!-- Identifier Declaration -->
-                  <description>A <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#machine-oriented">machine-oriented</a>, <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#globally-unique">globally unique</a> identifier with <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#cross-instance">cross-instance</a> scope that can be used to reference this inventory item elsewhere in <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#scope">this or other OSCAL instances</a>. The locally defined <em>UUID</em> of the <code>inventory item</code> can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#consistency">per-subject</a>, which means it should be consistently used to identify the same subject across revisions of the document.</description>
+                  <description>A <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#machine-oriented">machine-oriented</a>, <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#globally-unique">globally unique</a> identifier with <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#cross-instance">cross-instance</a> scope that can be used to reference this inventory item elsewhere in <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#scope">this or other OSCAL instances</a>.
+The locally defined <em>UUID</em> of the <code>inventory item</code> can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#consistency">per-subject</a>, which means it should be consistently used to identify the same subject across revisions of the document.</description>
             </define-flag>
             <!-- CHANGED: Moved to property[@name='asset-id']. -->
             <!--      <define-flag name="asset-id">
@@ -476,13 +455,11 @@
                         <formal-name>Implemented Component</formal-name>
                         <description>The set of components that are implemented in a given system inventory item.</description>
                         <group-as name="implemented-components" in-json="ARRAY"/>
-
                         <define-flag required="yes" name="component-uuid" as-type="uuid">
                               <formal-name>Component Universally Unique Identifier Reference</formal-name>
                               <!-- Identifier Reference -->
                               <description>A <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#machine-oriented">machine-oriented</a> identifier reference to a <code>component</code> that is implemented as part of an inventory item.</description>
                         </define-flag>
-
                         <!-- CHANGED (daw): the following is not needed since it is required on the referenced component -->
                         <!--      <!-\- CHANGED (BJR): Added component-type for alignment with system-component -\->
       <flag ref="component-type" required="yes" />
@@ -521,7 +498,6 @@
                         <constraint>
                               <!-- TODO: constrain component-uuid references to components defined in the document. ((BJR): Was unsure how to do this.) -->
                               <!-- TODO: constrain link href values based on rel ((BJR): Was unsure of how to do this.) -->
-
                               <!-- TODO: constrain property values based on name (CHANGED (BJR): Done.) -->
                               <allowed-values id="oscal-implemented-component-prop-name-values" target="prop[has-oscal-namespace('http://csrc.nist.gov/ns/oscal')]/@name">
                   &allowed-values-component_component_property-name;
@@ -529,13 +505,11 @@
 
                               </allowed-values>
 
-
                               <allowed-values id="oscal-implemented-component-responsible-party-role-id-values" target="responsible-party/@role-id" allow-other="yes">
                   &allowed-values-responsible-roles-operations;
                               </allowed-values>
 
                               <!-- TODO: constrain party-id references to parties defined in the document. (BJR Unsure how to do this. )-->
-
                               <is-unique id="oscal-unique-implemented-component-responsible-party" target="responsible-party">
                                     <key-field target="@role-id"/>
                                     <remarks>
@@ -558,32 +532,26 @@
                         <enum value="physical-location">The physical location of the asset's hardware (e.g., Data Center ID, Cage#, Rack#, or other meaningful location identifiers).</enum>
                         <enum value="is-scanned">is the asset subjected to network scans? (yes/no)</enum>
                         &allowed-values-component_inventory-item_property-name;
-
                   </allowed-values>
                   <allowed-values id="oscal-inventory-item-prop-asset-type-values" target="prop[has-oscal-namespace('http://csrc.nist.gov/ns/oscal') and @name='asset-type']/@value" allow-other="yes">
                         &allowed-values-property-name-asset-type-values;
                   </allowed-values>
-
                   <allowed-values id="oscal-inventory-item-hardware-service-software-prop-name-values" target="(.)[@type=('software', 'hardware', 'service')]/prop[has-oscal-namespace('http://csrc.nist.gov/ns/oscal')]/@name">
                         <enum value="vendor-name">The name of the company or organization </enum>
                   </allowed-values>
-
 
                   <allowed-values id="oscal-inventory-item-prop-is-scanned-values" target="prop[has-oscal-namespace('http://csrc.nist.gov/ns/oscal') and @name='is-scanned']/@value">
                         <enum value="yes">The asset is included in periodic vulnerability scanning.</enum>
                         <enum value="no">The asset is not included in periodic vulnerability scanning.</enum>
                   </allowed-values>
-
                   <allowed-values id="oscal-inventory-item-link-rel-values" target="link/@rel" allow-other="yes">
                         <enum value="baseline-template">A reference to the baseline template used to configure the asset.</enum>
                   </allowed-values>
                   <!-- TODO: constrain link href values based on rel ((BJR): Was unsure how to do this.) -->
-
                   <allowed-values id="oscal-inventory-item-responsible-party-role-id-values" target="responsible-party/@role-id" allow-other="yes">
             &allowed-values-responsible-roles-operations;
             &allowed-values-responsible-roles-component-production;
                   </allowed-values>
-
                   <index-has-key id="oscal-index-inventory-item-responsible-party-role-id" name="index-metadata-role-id" target="responsible-party">
                         <key-field target="@role-id"></key-field>
                   </index-has-key>
@@ -598,9 +566,6 @@
                   </is-unique>
             </constraint>
       </define-assembly>
-
-
-
       <!--   <define-assembly name="only-statement">
       <formal-name>Specific Statement</formal-name>
       <description>Describes which specific statements are addressed by a requirement, by pointing to a specific requirement statement within a control.</description>
@@ -652,20 +617,19 @@
                   <field ref="remarks" in-xml="WITH_WRAPPER"/>
             </model>
       </define-assembly>
-
       <!-- ===== FIELDS ===== -->
       <define-field name="system-id" as-type="string">
             <!-- This is an id because the identifier is assigned and managed by humans. -->
             <formal-name>System Identification</formal-name>
             <!-- Identifier Declaration -->
-            <!-- 
+            <!--
                   TODO: Given feedback, we need to update Metaschema with usnistgov/metaschema#222
                   with props like in https://github.com/david-waltermire-nist/OSCAL/commit/3aafc080b3dc5f488c15b763f707326e77a61f5d#diff-4176d3cf694dd36b02a94207426934306ec0fdaecc54d1bb96f50f52cd7ceae6R27-R32.
-
                   We need to determine if both identifier-type='machine-oriented' and identifier-type='human-oriented'.
                   Option 2 is identifier-type='unspecified'.
             -->
-            <description>A <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#human-oriented">human-oriented</a>, <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#globally-unique">globally unique</a> identifier with <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#cross-instance">cross-instance</a> scope that can be used to reference this system identification property elsewhere in <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#scope">this or other OSCAL instances</a>. When referencing an externally defined <code>system identification</code>, the <code>system identification</code> must be used in the context of the external / imported OSCAL instance (e.g., uri-reference). This string should be assigned <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#consistency">per-subject</a>, which means it should be consistently used to identify the same system across revisions of the document.</description>
+            <description>A <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#human-oriented">human-oriented</a>, <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#globally-unique">globally unique</a> identifier with <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#cross-instance">cross-instance</a> scope that can be used to reference this system identification property elsewhere in <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#scope">this or other OSCAL instances</a>.
+When referencing an externally defined <code>system identification</code>, the <code>system identification</code> must be used in the context of the external / imported OSCAL instance (e.g., uri-reference). This string should be assigned <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#consistency">per-subject</a>, which means it should be consistently used to identify the same system across revisions of the document.</description>
             <json-value-key>id</json-value-key>
             <define-flag name="identifier-type" as-type="uri">
                   <formal-name>Identification System Type</formal-name>
@@ -684,7 +648,6 @@
                   </remarks>
             </define-flag>
       </define-field>
-
       <!-- ===== FLAGS ===== -->
       <define-flag name="param-id" as-type="token">
             <!-- This is an id because the identifier is assigned and managed by humans. -->

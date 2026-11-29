@@ -284,8 +284,9 @@ fn gen_field_struct(def: &FieldDef) -> TokenStream {
     for flag in &def.flags {
         fields.push(gen_flag_field(flag));
     }
+    let json_value_key = def.json_value_key.as_deref().unwrap_or("$value");
     fields.push(quote! {
-        #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
+        #[serde(rename = #json_value_key, skip_serializing_if = "Option::is_none")]
         pub value: Option<#value_ty>,
     });
 
@@ -365,7 +366,7 @@ pub fn data_type_tokens(dt: &DataType) -> TokenStream {
         DataType::Boolean => quote! { bool },
         DataType::Integer => quote! { i64 },
         DataType::NonNegativeInteger | DataType::PositiveInteger => quote! { u64 },
-        DataType::Decimal => quote! { String },
+        DataType::Decimal => quote! { f64 },
         DataType::MarkupLine => quote! { crate::primitives::MarkupLine },
         DataType::MarkupMultiline => quote! { crate::primitives::MarkupMultiline },
         _ => quote! { String },

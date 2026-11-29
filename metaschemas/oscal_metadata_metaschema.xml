@@ -6,11 +6,10 @@
 <METASCHEMA xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns="http://csrc.nist.gov/ns/oscal/metaschema/1.0" abstract="yes">
     <schema-name>OSCAL Document Metadata Description</schema-name>
-    <schema-version>1.2.2</schema-version>
+    <schema-version>1.2.3</schema-version>
     <short-name>oscal-metadata</short-name>
     <namespace>http://csrc.nist.gov/ns/oscal/1.0</namespace>
     <json-base-uri>http://csrc.nist.gov/ns/oscal</json-base-uri>
-
     <!-- ############################################### -->
     <!-- # Metadata Assembly and supporting constructs # -->
     <!-- ############################################### -->
@@ -208,10 +207,24 @@
                     </allowed-values>
                     <allowed-values id="oscal-metadata-location-prop-type-values" target="prop[has-oscal-namespace('http://csrc.nist.gov/ns/oscal') and @name='type']/@value" allow-other="yes">
                         <enum value="data-center">A location that contains computing assets. A <code>class</code> can be used to indicate the sub-type of data-center as <em>primary</em> or <em>alternate</em>.</enum>
+                        <enum value="region">A location that contains multiple data-centers, which may be used to group data-centers by geographic region or other logical grouping.</enum>
+                        <enum value="zone">A location that contains multiple data-centers, which may be used to group data-centers. A <code>class</code> can be used to indicate the logical grouping as <em>availability</em> zone or <em>sub</em> grouping.</enum>
+                        <enum value="headquarters">A central office or governing and directing center of an organization, which may or may not also contain computing assets.</enum>
+                        <enum value="regional-office">A location that contains office space, which may or may not also contain computing assets, that is used to group other locations by geographic region or other logical grouping.</enum>
+                        <enum value="satellite-office">A location that contains office space for a branch of a company, which may or may not also contain computing assets, that is used to group other locations by geographic region or other logical grouping.</enum>
+                        <enum value="edge">A location that is at the edge of the network, which may be used to group devices by their location.</enum>
+                        <enum value="cdn">A location that is used to host content delivery network assets.</enum>
+                        <enum value="domain">A location that is used to host domain name system assets. A <code>class</code> can be used to indicate the sub-type of the domain as <em>failure</em> or <em>fault</em>. </enum>
+                        <enum value=" ">TBD</enum>
                     </allowed-values>
                     <allowed-values id="oscal-metadata-location-prop-type-data-center-values" target="prop[has-oscal-namespace('http://csrc.nist.gov/ns/oscal') and @name='type' and @value='data-center']/@class" allow-other="yes">
-                        <enum value="primary">The location is a data-center used for normal operations.</enum>
-                        <enum value="alternate">The location is a data-center used for fail-over or backup operations.</enum>
+                        <enum value="primary">The location is a <em>data-center</em> used for normal operations.</enum>
+                        <enum value="alternate">The location is a <em>data-center</em> used for fail-over or backup operations.</enum>
+                        <enum value="peer">The location is a <em>data-center</em> where there is no primary or alternate hierarchy, but which is used for normal operations.</enum>
+                        <enum value="availability">The location is a <em>zone</em> (logical group of <em>data-centers</em>) used for availability purposes, but not as fail-over, or backup operations..</enum>
+                        <enum value="sub">The location is a <em>zone</em> (logical group of <em>data-centers</em>) used for grouping or other purposes, but not as availability, fail-over, or backup operations.</enum>
+                        <enum value="fault">The location is a <em>domain</em> used for fault tolerance, but not fail-over.</enum>
+                        <enum value="failure">The location is a <em>domain</em> used for fail-over, but not fault tolerance.</enum>
                     </allowed-values>
                     <has-cardinality id="oscal-metadata-location-address-cardinality" target="address" level="WARNING" min-occurs="1">
                         <description>In most cases, it is useful to define a location. In some cases, defining an explicit location may represent a security risk.</description>
@@ -319,7 +332,8 @@
                             </index-has-key>
                         </constraint>
                         <remarks>
-                            <p>Since the reference target of an organizational affiliation must be another <code>party</code> (whether further qualified as person or organization) as indicated by its <code>uuid</code>. As a <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#machine-oriented" >machine-oriented</a> identifier with uniqueness across document and trans-document scope, this <code>uuid</code> value is sufficient to reference the data item locally or globally across related documents, e.g., in an imported OSCAL instance. </p>
+                            <p>Since the reference target of an organizational affiliation must be another <code>party</code> (whether further qualified as person or organization) as indicated by its <code>uuid</code>.
+As a <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#machine-oriented" >machine-oriented</a> identifier with uniqueness across document and trans-document scope, this <code>uuid</code> value is sufficient to reference the data item locally or globally across related documents, e.g., in an imported OSCAL instance. </p>
                             <p>Parties of both the <code>person</code> or <code>organization</code> type can be associated with an organization using the <code>member-of-organization</code>.</p>
                         </remarks>
                     </define-field>
@@ -365,10 +379,11 @@
                 <!-- TODO: Should this be unique across the document and all imported documents? -->
                 <key-field target="@uuid"/>
             </index>
-            <is-unique id="oscal-unique-metadata-link" target="link">
+            <is-unique id="oscal-unique-metadata-link" level="WARNING" target="link">
                 <key-field target="@href"/>
                 <key-field target="@rel"/>
                 <key-field target="@media-type"/>
+                <key-field target="@resource-fragment"/>
             </is-unique>
             <index id="oscal-index-metadata-role-id" name="index-metadata-role-id" target="role">
                 <!-- TODO: Should this be unique across the document and all imported documents? -->
@@ -425,11 +440,11 @@
         <remarks>
             <p>All OSCAL documents use the same metadata structure, that provides a consistent way of expressing OSCAL document metadata across all OSCAL models. The metadata section also includes declarations of individual objects (i.e., roles, location, parties) that may be referenced within and across linked OSCAL documents.</p>
             <p>The metadata in an OSCAL document has few required fields, representing only the bare minimum data needed to differentiate one instance from another. Tools and users creating OSCAL documents may choose to use any of the optional fields, as well as extension mechanisms (e.g., properties, links) to go beyond this minimum to suit their use cases.</p>
-            <p>A publisher of OSCAL content can use the <code>published</code>, <code>last-modified</code>, and <code>version</code> fields to establish information about an individual in a sequence of successive revisions of a given OSCAL-based publication. The metadata for a previous revision can be represented as a <code>revision</code> within this object. Links may also be provided using the <code>predecessor-version</code> and <code>successor-version</code> link relations to provide for direct access to the related resource. These relations can be provided as a link child of this object or as <code>link</code> within a given <code>revision</code>.</p>
+            <p>A publisher of OSCAL content can use the <code>published</code>, <code>last-modified</code>, and <code>version</code> fields to establish information about an individual in a sequence of successive revisions of a given OSCAL-based publication. The metadata for a previous revision can be represented as a <code>revision</code> within this object.
+Links may also be provided using the <code>predecessor-version</code> and <code>successor-version</code> link relations to provide for direct access to the related resource. These relations can be provided as a link child of this object or as <code>link</code> within a given <code>revision</code>.</p>
             <p>A <code>responsible-party</code> entry in this context refers to roles and parties that have responsibility relative to the production, review, publication, and use of the containing document.</p>
         </remarks>
     </define-assembly>
-
     <define-field name="location-uuid" as-type="uuid">
         <formal-name>Location Universally Unique Identifier Reference</formal-name>
         <!-- Identifier Reference -->
@@ -444,7 +459,6 @@
             </index-has-key>
         </constraint>
     </define-field>
-
     <define-field name="party-uuid" as-type="uuid">
         <formal-name>Party Universally Unique Identifier Reference</formal-name>
         <!-- Identifier Reference -->
@@ -459,7 +473,6 @@
             </index-has-key>
         </constraint>
     </define-field>
-
     <define-field name="role-id" as-type="token">
         <formal-name>Role Identifier Reference</formal-name>
         <!-- Identifier Reference -->
@@ -474,7 +487,6 @@
             </index-has-key>
         </constraint>
     </define-field>
-
     <!-- ############################################### -->
     <!-- # Back Matter Assembly and related constructs # -->
     <!-- ############################################### -->
@@ -553,7 +565,6 @@
                             </p>
                         </remarks>
                     </define-assembly>
-
                     <define-field name="base64" as-type="base64">
                         <formal-name>Base64</formal-name>
                         <description>A resource encoded using the Base64 alphabet defined by <a href="https://www.rfc-editor.org/rfc/rfc2045.html">RFC 2045</a>.</description>
@@ -622,7 +633,8 @@
                 <remarks>
                     <!-- TODO: state that at least one rlink and/or base64 should be provided. -->
                     <p>A resource can be used in two ways. 1) it may point to an specific retrievable network resource using a <code>rlink</code>, or 2) it may be included as an attachment using a <code>base64</code>. A resource may contain multiple <code>rlink</code> and <code>base64</code> entries that represent alternative download locations (rlink) and attachments (base64) for the same resource.</p>
-                    <p>Both rlink and base64 allow for a <code>media-type</code> to be specified, which is used to distinguish between different representations of the same resource (e.g., Microsoft Word, PDF). When multiple <code>rlink</code> and <code>base64</code> items are included for a given resource, all items must contain equivalent information. This allows the document consumer to choose a preferred item to process based on a the selected item's <code>media-type</code>. This is extremely important when the items represent OSCAL content that is represented in alternate formats (i.e., XML, JSON, YAML), allowing the same OSCAL data to be processed from any of the available formats indicated by the items.</p>
+                    <p>Both rlink and base64 allow for a <code>media-type</code> to be specified, which is used to distinguish between different representations of the same resource (e.g., Microsoft Word, PDF). When multiple <code>rlink</code> and <code>base64</code> items are included for a given resource, all items must contain equivalent information. This allows the document consumer to choose a preferred item to process based on a the selected item's <code>media-type</code>.
+This is extremely important when the items represent OSCAL content that is represented in alternate formats (i.e., XML, JSON, YAML), allowing the same OSCAL data to be processed from any of the available formats indicated by the items.</p>
                     <p>When a resource includes a citation, then the <code>title</code> and <code>citation</code> properties must both be included.</p>
                 </remarks>
             </define-assembly>
@@ -653,7 +665,6 @@
             </o:profile>
         </example>
     </define-assembly>
-
     <!-- ##################### -->
     <!-- # Global constructs # -->
     <!-- ##################### -->
@@ -707,11 +718,11 @@
             </allowed-values>
         </constraint>
         <remarks>
-            <p>Properties permit the deployment and management of arbitrary controlled values, within OSCAL objects. A property can be included for any purpose useful to an application or implementation. Typically, properties will be used to sort, filter, select, order, and arrange OSCAL content objects, to relate OSCAL objects to one another, or to associate an OSCAL object to class hierarchies, taxonomies, or external authorities. Thus, the lexical composition of properties may be constrained by external processes to ensure consistency.</p>
+            <p>Properties permit the deployment and management of arbitrary controlled values, within OSCAL objects. A property can be included for any purpose useful to an application or implementation. Typically, properties will be used to sort, filter, select, order, and arrange OSCAL content objects, to relate OSCAL objects to one another, or to associate an OSCAL object to class hierarchies, taxonomies, or external authorities.
+Thus, the lexical composition of properties may be constrained by external processes to ensure consistency.</p>
             <p>Property allows for associated remarks that describe why the specific property value was applied to the containing object, or the significance of the value in the context of the containing object.</p>
         </remarks>
     </define-assembly>
-
     <define-assembly name="link">
         <formal-name>Link</formal-name>
         <description>A reference to a local or remote resource, that has a specific relation to the containing object.</description>
@@ -793,7 +804,6 @@
             </o:oscal>
         </example>
     </define-assembly>
-
     <define-assembly name="responsible-party">
         <formal-name>Responsible Party</formal-name>
         <description>A reference to a set of persons and/or organizations that have responsibility for performing the referenced role in the context of the containing object.</description>
@@ -828,7 +838,7 @@
             <p>The scope of use of this object determines if the responsibility has been performed or will be performed in the future. The containing object will describe the intent.</p>
         </remarks>
     </define-assembly>
- 
+
     <define-assembly name="action">
         <formal-name>Action</formal-name>
         <description>An action applied by a role within a given party to the content.</description>
@@ -880,7 +890,7 @@
             </allowed-values>
         </constraint>
     </define-assembly>
- 
+
     <define-assembly name="responsible-role">
         <formal-name>Responsible Role</formal-name>
         <description>A reference to a role with responsibility for performing a function relative to the containing object, optionally associated with a set of persons and/or organizations that perform that role.</description>
@@ -906,7 +916,6 @@
             <p>The scope of use of this object determines if the responsibility has been performed or will be performed in the future. The containing object will describe the intent.</p>
         </remarks>
     </define-assembly>
-
     <define-field name="hash">
         <!-- TODO: need a hex binary type. -->
         <formal-name>Hash</formal-name>
@@ -946,7 +955,6 @@
             <matches id="oscal-check-hash-length-SHA2-3-512" target=".[@algorithm=('SHA-512','SHA3-512')]" regex="^[0-9a-fA-F]{128}$"/>
         </constraint>
     </define-field>
-
     <define-flag name="media-type" as-type="string">
         <formal-name>Media Type</formal-name>
         <description>A label that indicates the nature of a resource, as a data serialization or
@@ -961,7 +969,6 @@
             <p>Some earlier OSCAL content incorporated the model into the media type. For example: <code>application/oscal.catalog+xml</code>. This practice SHOULD be avoided, since the OSCAL model can be detected by parsing the initial content of the referenced resource.</p>
         </remarks>
     </define-flag>
-
     <define-field name="remarks" as-type="markup-multiline">
         <formal-name>Remarks</formal-name>
         <description>Additional commentary about the containing object.</description>
@@ -969,7 +976,6 @@
             <p>The <code>remarks</code> field SHOULD not be used to store arbitrary data. Instead, a <code>prop</code> or <code>link</code> should be used to annotate or reference any additional data not formally supported by OSCAL.</p>
         </remarks>
     </define-field>
-
     <!-- #################### -->
     <!-- # Local constructs # -->
     <!-- #################### -->
@@ -982,7 +988,6 @@
             <!-- TODO: (AJ) State how to do the following: Where necessary, the publication date of the original source material can be captured as a named property. Define the link relation, and document here how to do this. -->
         </remarks>
     </define-field>
-
     <define-field name="last-modified" as-type="date-time-with-timezone" scope="local">
         <formal-name>Last Modified Timestamp</formal-name>
         <description>The date and time the document was last stored for later retrieval.</description>
@@ -1009,14 +1014,12 @@
             <p>The OSCAL version serves a different purpose from the document version and is used to represent a different concept. If both have the same value, this is coincidental.</p>
         </remarks>
     </define-field>
-
     <define-field name="email-address" as-type="email-address" scope="local">
         <formal-name>Email Address</formal-name>
         <description>An email address as defined by <a
                 href="https://tools.ietf.org/html/rfc5322#section-3.4.1">RFC 5322 Section
             3.4.1</a>.</description>
     </define-field>
-
     <define-field name="telephone-number" scope="local">
         <formal-name>Telephone Number</formal-name>
         <description>A telephone service number as defined by <a href="https://www.itu.int/rec/T-REC-E.164-201011-I/en">ITU-T E.164</a>.</description>
@@ -1040,7 +1043,6 @@
             </matches>
         </constraint>
     </define-field>
-
     <define-assembly name="address" scope="local">
         <formal-name>Address</formal-name>
         <description>A postal address for the location.</description>
@@ -1079,7 +1081,6 @@
         <formal-name>Address line</formal-name>
         <description>A single line of an address.</description>
     </define-field>
-
     <define-flag name="location-type" as-type="token" scope="local">
         <formal-name>Address Type</formal-name>
         <description>Indicates the type of address.</description>
@@ -1090,7 +1091,6 @@
             </allowed-values>
         </constraint>
     </define-flag>
-
     <define-field name="document-id" scope="local">
         <formal-name>Document Identifier</formal-name>
         <!-- identifier declaration -->

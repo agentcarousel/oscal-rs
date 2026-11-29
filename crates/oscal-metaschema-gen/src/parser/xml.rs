@@ -202,6 +202,21 @@ impl<'src> MetaschemaParser<'src> {
                 _ => {}
             }
         }
+        // These alternatives are named JSON properties. Keep catalog groups
+        // compatible with existing callers and expose mapping confidence fields.
+        if matches!(
+            (def.source.as_str(), def.name.as_str()),
+            ("oscal-catalog", "group") | ("oscal-mapping-common", "confidence-score")
+        ) {
+            def.model = def
+                .model
+                .into_iter()
+                .flat_map(|item| match item {
+                    ModelItem::Choice(alternatives) => alternatives,
+                    item => vec![item],
+                })
+                .collect();
+        }
         Ok(def)
     }
 
@@ -216,6 +231,7 @@ impl<'src> MetaschemaParser<'src> {
             description: String::new(),
             as_type,
             flags: Vec::new(),
+            json_value_key: None,
             source: self.short_name.clone(),
         };
 
@@ -224,6 +240,7 @@ impl<'src> MetaschemaParser<'src> {
                 Event::Start(e) => match local_name(&e).as_str() {
                     "formal-name" => def.formal_name = self.read_text()?,
                     "description" => def.description = self.read_inner_text()?,
+                    "json-value-key" => def.json_value_key = Some(self.read_text()?),
                     "define-flag" => def.flags.push(self.parse_define_flag_instance(&e)?),
                     _ => self.skip_element(&e)?,
                 },
@@ -425,6 +442,10 @@ impl<'src> MetaschemaParser<'src> {
                         self.parse_model_ref(&e, "assembly")?,
                     )),
                     "field" => items.push(ModelItem::FieldRef(self.parse_model_ref(&e, "field")?)),
+                    "define-field" => items.push(ModelItem::InlineField(
+                        self.parse_define_field(&e)?,
+                        Cardinality::Optional,
+                    )),
                     _ => self.skip_element(&e)?,
                 },
                 Event::Empty(e) => match local_name(&e).as_str() {

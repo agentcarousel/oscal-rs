@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Generate Rust models from OSCAL 1.2.3, including the Control Mapping model.
+- Regenerate from stable NIST release tags. Export the model version as `OSCAL_VERSION`.
+- Remove the deprecated `GroupChoice1` enum. Use the group’s `groups` and `controls` fields.
+
 ## 0.1.2 — 2026-11-28
 
 ### Added

@@ -38,7 +38,7 @@ CI workflow opens a pull request automatically when the upstream schema changes.
 
 ```toml
 [dependencies]
-oscal = "0.1"
+oscal = "0.2"
 ```
 
 ```rust
@@ -75,13 +75,14 @@ via [`load_catalog`]:
 
 ## Generated Models
 
-All seven OSCAL document types are covered:
+The crate provides Rust types for all eight OSCAL 1.2.3 models:
 
 | OSCAL model | Top-level type |
 |---|---|
 | Catalog | `Catalog` |
 | Component Definition | `ComponentDefinition` |
 | Profile | `Profile` |
+| Control Mapping | `MappingCollection` |
 | System Security Plan | `SystemSecurityPlan` |
 | Assessment Plan | `AssessmentPlan` |
 | Assessment Results | `AssessmentResults` |
@@ -106,19 +107,9 @@ OSCAL's rich data types map to Rust types that carry semantic meaning:
 ## Regenerating Types
 
 ```bash
-# Fetch latest NIST metaschemas (first time or to update)
-BASE=https://raw.githubusercontent.com/usnistgov/OSCAL/main/src/metaschema
-for f in oscal_catalog_metaschema.xml oscal_assessment-results_metaschema.xml \
-         oscal_component_metaschema.xml oscal_profile_metaschema.xml \
-         oscal_ssp_metaschema.xml oscal_poam_metaschema.xml \
-         oscal_assessment-plan_metaschema.xml oscal_complete_metaschema.xml \
-         oscal_metadata_metaschema.xml oscal_control-common_metaschema.xml \
-         oscal_assessment-common_metaschema.xml oscal_implementation-common_metaschema.xml; do
-  curl -fsSL "${BASE}/${f}" -o "metaschemas/${f}"
-done
-
-# Run the generator
-cargo run -p oscal-metaschema-gen
+# Use a stable tag from https://github.com/usnistgov/OSCAL/releases.
+bash scripts/update-metaschemas.sh v1.2.3
+cargo test --all-features
 ```
 
 ## Contributing

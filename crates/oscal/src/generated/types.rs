@@ -3374,7 +3374,7 @@ pub struct ThreatId {
     ///An optional location for the threat data, from which this ID originates.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub href: Option<crate::primitives::UriReference>,
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "id", skip_serializing_if = "Option::is_none")]
     pub value: Option<url::Url>,
 }
 ///Describes an existing mitigating factor that may affect the overall determination of the risk, with an optional link to an implementation statement in the SSP.
@@ -5789,7 +5789,7 @@ impl Location {
 pub struct ExternalId {
     ///Indicates the type of external identifier.
     pub scheme: url::Url,
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "id", skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
 }
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -6372,7 +6372,7 @@ pub struct Base64 {
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
     pub media_type: Option<String>,
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "value", skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
 }
 ///A resource associated with content in the containing document instance. A resource may be directly included in the document using base64 encoding or may point to one or more equivalent internet resources.
@@ -7116,7 +7116,7 @@ impl ResponsibleRole {
 pub struct OscalHash {
     ///The digest method by which a hash is derived.
     pub algorithm: String,
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "value", skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
 }
 ///Additional commentary about the containing object.
@@ -7168,7 +7168,7 @@ pub struct TelephoneNumber {
     ///Indicates the type of phone number.
     #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
     pub type_: Option<String>,
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "number", skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
 }
 ///A postal address for the location.
@@ -7281,7 +7281,7 @@ pub struct DocumentId {
     ///Qualifies the kind of document identifier using a URI. If the scheme is not provided the value of the element will be interpreted as a string of characters.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub scheme: Option<url::Url>,
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "identifier", skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
 }
 ///A defined component that can be part of an implemented system.
@@ -8206,7 +8206,7 @@ pub struct SystemId {
     ///Identifies the identification system from which the provided identifier was assigned.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub identifier_type: Option<url::Url>,
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "id", skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
 }
 ///Used to define data objects that are used in the assessment plan, that do not appear in the referenced SSP.
@@ -9139,18 +9139,6 @@ impl Catalog {
         CatalogBuilder::new()
     }
 }
-/// Unused since 0.1.1, when [`Group`] gained flat `controls` and `groups` fields.
-/// Kept so that 0.1.x stays semver-compatible; removed in 0.2.
-#[deprecated(
-    since = "0.1.2",
-    note = "unused: Group has flat `controls` and `groups` fields"
-)]
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum GroupChoice1 {
-    Group(Vec<Group>),
-    Control(Vec<Control>),
-}
 ///A group of controls, or of groups of controls.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -9177,10 +9165,10 @@ pub struct Group {
     pub parts: Vec<Part>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub controls: Vec<Control>,
+    pub groups: Vec<Group>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub groups: Vec<Group>,
+    pub controls: Vec<Control>,
 }
 /**Builder for [`Group`].
 
@@ -9195,8 +9183,8 @@ pub struct GroupBuilder {
     props: Vec<Property>,
     links: Vec<Link>,
     parts: Vec<Part>,
-    controls: Vec<Control>,
     groups: Vec<Group>,
+    controls: Vec<Control>,
 }
 impl GroupBuilder {
     /// Create an empty builder with all fields unset.
@@ -9209,8 +9197,8 @@ impl GroupBuilder {
             props: Vec::new(),
             links: Vec::new(),
             parts: Vec::new(),
-            controls: Vec::new(),
             groups: Vec::new(),
+            controls: Vec::new(),
         }
     }
 }
@@ -9255,14 +9243,14 @@ impl GroupBuilder {
         self.parts.push(v.into());
         self
     }
-    ///Set the `controls` field.
-    pub fn controls(mut self, v: impl Into<Control>) -> Self {
-        self.controls.push(v.into());
-        self
-    }
     ///Set the `groups` field.
     pub fn groups(mut self, v: impl Into<Group>) -> Self {
         self.groups.push(v.into());
+        self
+    }
+    ///Set the `controls` field.
+    pub fn controls(mut self, v: impl Into<Control>) -> Self {
+        self.controls.push(v.into());
         self
     }
     ///Consume the builder and return a fully constructed [`Group`].
@@ -9282,8 +9270,8 @@ impl GroupBuilder {
             props: self.props,
             links: self.links,
             parts: self.parts,
-            controls: self.controls,
             groups: self.groups,
+            controls: self.controls,
         })
     }
 }
@@ -9425,6 +9413,1125 @@ impl Control {
     pub fn builder() -> ControlBuilder {
         ControlBuilder::new()
     }
+}
+///A collection of relationship-based control and/or control statement mappings.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct MappingCollection {
+    ///A globally unique identifier with cross-instance scope for this catalog instance. This UUID should be changed when this document is revised.
+    pub uuid: uuid::Uuid,
+    ///
+    pub metadata: Metadata,
+    ///
+    pub provenance: MappingProvenance,
+    ///
+    #[serde(default)]
+    pub mappings: Vec<Mapping>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub back_matter: Option<BackMatter>,
+}
+/**Builder for [`MappingCollection`].
+
+Construct via [`MappingCollection::builder()`], chain setters, then call [`MappingCollectionBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct MappingCollectionBuilder {
+    uuid: Option<uuid::Uuid>,
+    metadata: Option<Metadata>,
+    provenance: Option<MappingProvenance>,
+    mappings: Vec<Mapping>,
+    back_matter: Option<BackMatter>,
+}
+impl MappingCollectionBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            uuid: None,
+            metadata: None,
+            provenance: None,
+            mappings: Vec::new(),
+            back_matter: None,
+        }
+    }
+}
+impl Default for MappingCollectionBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl MappingCollectionBuilder {
+    ///Set the `uuid` field.
+    pub fn uuid(mut self, v: impl Into<uuid::Uuid>) -> Self {
+        self.uuid = Some(v.into());
+        self
+    }
+    ///Set the `metadata` field.
+    pub fn metadata(mut self, v: impl Into<Metadata>) -> Self {
+        self.metadata = Some(v.into());
+        self
+    }
+    ///Set the `provenance` field.
+    pub fn provenance(mut self, v: impl Into<MappingProvenance>) -> Self {
+        self.provenance = Some(v.into());
+        self
+    }
+    ///Set the `mappings` field.
+    pub fn mappings(mut self, v: impl Into<Mapping>) -> Self {
+        self.mappings.push(v.into());
+        self
+    }
+    ///Set the `back-matter` field.
+    pub fn back_matter(mut self, v: impl Into<BackMatter>) -> Self {
+        self.back_matter = Some(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`MappingCollection`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<MappingCollection, BuildError> {
+        let uuid = self
+            .uuid
+            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let metadata = self
+            .metadata
+            .ok_or_else(|| BuildError::MissingField("required field `metadata` not set"))?;
+        let provenance = self
+            .provenance
+            .ok_or_else(|| BuildError::MissingField("required field `provenance` not set"))?;
+        Ok(MappingCollection {
+            uuid,
+            metadata,
+            provenance,
+            mappings: self.mappings,
+            back_matter: self.back_matter,
+        })
+    }
+}
+impl MappingCollection {
+    /// Return a new builder for this type.
+    pub fn builder() -> MappingCollectionBuilder {
+        MappingCollectionBuilder::new()
+    }
+}
+///A mapping between two target resources.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct Mapping {
+    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this mapping definition elsewhere in this or other OSCAL instances. The locally definedUUIDof themappingcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same mapping across revisions of the document.
+    pub uuid: uuid::Uuid,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub method: Option<String>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub matching_rationale: Option<String>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
+    ///
+    pub source_resource: MappingResourceReference,
+    ///
+    pub target_resource: MappingResourceReference,
+    ///
+    #[serde(default)]
+    pub maps: Vec<Map>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub props: Vec<Property>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<Link>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remarks: Option<crate::primitives::MarkupMultiline>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mapping_description: Option<crate::primitives::MarkupMultiline>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source_gap_summary: Option<GapSummary>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub target_gap_summary: Option<GapSummary>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub confidence_score: Option<ConfidenceScore>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub coverage: Option<Coverage>,
+}
+/**Builder for [`Mapping`].
+
+Construct via [`Mapping::builder()`], chain setters, then call [`MappingBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct MappingBuilder {
+    uuid: Option<uuid::Uuid>,
+    method: Option<String>,
+    matching_rationale: Option<String>,
+    status: Option<String>,
+    source_resource: Option<MappingResourceReference>,
+    target_resource: Option<MappingResourceReference>,
+    maps: Vec<Map>,
+    props: Vec<Property>,
+    links: Vec<Link>,
+    remarks: Option<crate::primitives::MarkupMultiline>,
+    mapping_description: Option<crate::primitives::MarkupMultiline>,
+    source_gap_summary: Option<GapSummary>,
+    target_gap_summary: Option<GapSummary>,
+    confidence_score: Option<ConfidenceScore>,
+    coverage: Option<Coverage>,
+}
+impl MappingBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            uuid: None,
+            method: None,
+            matching_rationale: None,
+            status: None,
+            source_resource: None,
+            target_resource: None,
+            maps: Vec::new(),
+            props: Vec::new(),
+            links: Vec::new(),
+            remarks: None,
+            mapping_description: None,
+            source_gap_summary: None,
+            target_gap_summary: None,
+            confidence_score: None,
+            coverage: None,
+        }
+    }
+}
+impl Default for MappingBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl MappingBuilder {
+    ///Set the `uuid` field.
+    pub fn uuid(mut self, v: impl Into<uuid::Uuid>) -> Self {
+        self.uuid = Some(v.into());
+        self
+    }
+    ///Set the `method` field.
+    pub fn method(mut self, v: impl Into<String>) -> Self {
+        self.method = Some(v.into());
+        self
+    }
+    ///Set the `matching-rationale` field.
+    pub fn matching_rationale(mut self, v: impl Into<String>) -> Self {
+        self.matching_rationale = Some(v.into());
+        self
+    }
+    ///Set the `status` field.
+    pub fn status(mut self, v: impl Into<String>) -> Self {
+        self.status = Some(v.into());
+        self
+    }
+    ///Set the `source-resource` field.
+    pub fn source_resource(mut self, v: impl Into<MappingResourceReference>) -> Self {
+        self.source_resource = Some(v.into());
+        self
+    }
+    ///Set the `target-resource` field.
+    pub fn target_resource(mut self, v: impl Into<MappingResourceReference>) -> Self {
+        self.target_resource = Some(v.into());
+        self
+    }
+    ///Set the `maps` field.
+    pub fn maps(mut self, v: impl Into<Map>) -> Self {
+        self.maps.push(v.into());
+        self
+    }
+    ///Set the `props` field.
+    pub fn props(mut self, v: impl Into<Property>) -> Self {
+        self.props.push(v.into());
+        self
+    }
+    ///Set the `links` field.
+    pub fn links(mut self, v: impl Into<Link>) -> Self {
+        self.links.push(v.into());
+        self
+    }
+    ///Set the `remarks` field.
+    pub fn remarks(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.remarks = Some(v.into());
+        self
+    }
+    ///Set the `mapping-description` field.
+    pub fn mapping_description(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.mapping_description = Some(v.into());
+        self
+    }
+    ///Set the `source-gap-summary` field.
+    pub fn source_gap_summary(mut self, v: impl Into<GapSummary>) -> Self {
+        self.source_gap_summary = Some(v.into());
+        self
+    }
+    ///Set the `target-gap-summary` field.
+    pub fn target_gap_summary(mut self, v: impl Into<GapSummary>) -> Self {
+        self.target_gap_summary = Some(v.into());
+        self
+    }
+    ///Set the `confidence-score` field.
+    pub fn confidence_score(mut self, v: impl Into<ConfidenceScore>) -> Self {
+        self.confidence_score = Some(v.into());
+        self
+    }
+    ///Set the `coverage` field.
+    pub fn coverage(mut self, v: impl Into<Coverage>) -> Self {
+        self.coverage = Some(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`Mapping`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<Mapping, BuildError> {
+        let uuid = self
+            .uuid
+            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let source_resource = self
+            .source_resource
+            .ok_or_else(|| BuildError::MissingField("required field `source-resource` not set"))?;
+        let target_resource = self
+            .target_resource
+            .ok_or_else(|| BuildError::MissingField("required field `target-resource` not set"))?;
+        Ok(Mapping {
+            uuid,
+            method: self.method,
+            matching_rationale: self.matching_rationale,
+            status: self.status,
+            source_resource,
+            target_resource,
+            maps: self.maps,
+            props: self.props,
+            links: self.links,
+            remarks: self.remarks,
+            mapping_description: self.mapping_description,
+            source_gap_summary: self.source_gap_summary,
+            target_gap_summary: self.target_gap_summary,
+            confidence_score: self.confidence_score,
+            coverage: self.coverage,
+        })
+    }
+}
+impl Mapping {
+    /// Return a new builder for this type.
+    pub fn builder() -> MappingBuilder {
+        MappingBuilder::new()
+    }
+}
+///A relationship-based mapping between a source and target set consisting of members (i.e., controls, control statements) from the respective source and target.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct Map {
+    ///The unique identifier for the mapping entry.
+    pub uuid: uuid::Uuid,
+    ///A namespace qualifying the relationship's value. This allows different organizations to associate distinct semantics for relationships with the same name.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ns: Option<url::Url>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub matching_rationale: Option<String>,
+    ///The relationship type for the mapping entry, which describes the relationship between the effective requirements of the specified source and target sets in the context of thematching-rationalemethod globaly defined in theprovenanceunless overwritten locally in themap. Therelationshiptype and thematching-rationalemust be used together. However, more than onematching-rationalemethod may apply to asourceandtargetpair.
+    pub relationship: String,
+    ///
+    #[serde(default)]
+    pub sources: Vec<MappingItem>,
+    ///
+    #[serde(default)]
+    pub targets: Vec<MappingItem>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub qualifiers: Vec<QualifierItem>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub confidence_score: Option<ConfidenceScore>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub coverage: Option<Coverage>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub props: Vec<Property>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<Link>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remarks: Option<crate::primitives::MarkupMultiline>,
+}
+/**Builder for [`Map`].
+
+Construct via [`Map::builder()`], chain setters, then call [`MapBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct MapBuilder {
+    uuid: Option<uuid::Uuid>,
+    ns: Option<url::Url>,
+    matching_rationale: Option<String>,
+    relationship: Option<String>,
+    sources: Vec<MappingItem>,
+    targets: Vec<MappingItem>,
+    qualifiers: Vec<QualifierItem>,
+    confidence_score: Option<ConfidenceScore>,
+    coverage: Option<Coverage>,
+    props: Vec<Property>,
+    links: Vec<Link>,
+    remarks: Option<crate::primitives::MarkupMultiline>,
+}
+impl MapBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            uuid: None,
+            ns: None,
+            matching_rationale: None,
+            relationship: None,
+            sources: Vec::new(),
+            targets: Vec::new(),
+            qualifiers: Vec::new(),
+            confidence_score: None,
+            coverage: None,
+            props: Vec::new(),
+            links: Vec::new(),
+            remarks: None,
+        }
+    }
+}
+impl Default for MapBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl MapBuilder {
+    ///Set the `uuid` field.
+    pub fn uuid(mut self, v: impl Into<uuid::Uuid>) -> Self {
+        self.uuid = Some(v.into());
+        self
+    }
+    ///Set the `ns` field.
+    pub fn ns(mut self, v: impl Into<url::Url>) -> Self {
+        self.ns = Some(v.into());
+        self
+    }
+    ///Set the `matching-rationale` field.
+    pub fn matching_rationale(mut self, v: impl Into<String>) -> Self {
+        self.matching_rationale = Some(v.into());
+        self
+    }
+    ///Set the `relationship` field.
+    pub fn relationship(mut self, v: impl Into<String>) -> Self {
+        self.relationship = Some(v.into());
+        self
+    }
+    ///Set the `sources` field.
+    pub fn sources(mut self, v: impl Into<MappingItem>) -> Self {
+        self.sources.push(v.into());
+        self
+    }
+    ///Set the `targets` field.
+    pub fn targets(mut self, v: impl Into<MappingItem>) -> Self {
+        self.targets.push(v.into());
+        self
+    }
+    ///Set the `qualifiers` field.
+    pub fn qualifiers(mut self, v: impl Into<QualifierItem>) -> Self {
+        self.qualifiers.push(v.into());
+        self
+    }
+    ///Set the `confidence-score` field.
+    pub fn confidence_score(mut self, v: impl Into<ConfidenceScore>) -> Self {
+        self.confidence_score = Some(v.into());
+        self
+    }
+    ///Set the `coverage` field.
+    pub fn coverage(mut self, v: impl Into<Coverage>) -> Self {
+        self.coverage = Some(v.into());
+        self
+    }
+    ///Set the `props` field.
+    pub fn props(mut self, v: impl Into<Property>) -> Self {
+        self.props.push(v.into());
+        self
+    }
+    ///Set the `links` field.
+    pub fn links(mut self, v: impl Into<Link>) -> Self {
+        self.links.push(v.into());
+        self
+    }
+    ///Set the `remarks` field.
+    pub fn remarks(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.remarks = Some(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`Map`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<Map, BuildError> {
+        let uuid = self
+            .uuid
+            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let relationship = self
+            .relationship
+            .ok_or_else(|| BuildError::MissingField("required field `relationship` not set"))?;
+        Ok(Map {
+            uuid,
+            ns: self.ns,
+            matching_rationale: self.matching_rationale,
+            relationship,
+            sources: self.sources,
+            targets: self.targets,
+            qualifiers: self.qualifiers,
+            confidence_score: self.confidence_score,
+            coverage: self.coverage,
+            props: self.props,
+            links: self.links,
+            remarks: self.remarks,
+        })
+    }
+}
+impl Map {
+    /// Return a new builder for this type.
+    pub fn builder() -> MapBuilder {
+        MapBuilder::new()
+    }
+}
+///A specific edge within a source or target that is the subject of a mapping.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct MappingItem {
+    ///The semantic type of the subject.
+    #[serde(rename = "type")]
+    pub type_: String,
+    ///A reference to an identified subject that is of the specifiedtype.
+    pub id_ref: String,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub props: Vec<Property>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<Link>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remarks: Option<crate::primitives::MarkupMultiline>,
+}
+/**Builder for [`MappingItem`].
+
+Construct via [`MappingItem::builder()`], chain setters, then call [`MappingItemBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct MappingItemBuilder {
+    type_: Option<String>,
+    id_ref: Option<String>,
+    props: Vec<Property>,
+    links: Vec<Link>,
+    remarks: Option<crate::primitives::MarkupMultiline>,
+}
+impl MappingItemBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            type_: None,
+            id_ref: None,
+            props: Vec::new(),
+            links: Vec::new(),
+            remarks: None,
+        }
+    }
+}
+impl Default for MappingItemBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl MappingItemBuilder {
+    ///Set the `type` field.
+    pub fn type_(mut self, v: impl Into<String>) -> Self {
+        self.type_ = Some(v.into());
+        self
+    }
+    ///Set the `id-ref` field.
+    pub fn id_ref(mut self, v: impl Into<String>) -> Self {
+        self.id_ref = Some(v.into());
+        self
+    }
+    ///Set the `props` field.
+    pub fn props(mut self, v: impl Into<Property>) -> Self {
+        self.props.push(v.into());
+        self
+    }
+    ///Set the `links` field.
+    pub fn links(mut self, v: impl Into<Link>) -> Self {
+        self.links.push(v.into());
+        self
+    }
+    ///Set the `remarks` field.
+    pub fn remarks(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.remarks = Some(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`MappingItem`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<MappingItem, BuildError> {
+        let type_ = self
+            .type_
+            .ok_or_else(|| BuildError::MissingField("required field `type` not set"))?;
+        let id_ref = self
+            .id_ref
+            .ok_or_else(|| BuildError::MissingField("required field `id-ref` not set"))?;
+        Ok(MappingItem {
+            type_,
+            id_ref,
+            props: self.props,
+            links: self.links,
+            remarks: self.remarks,
+        })
+    }
+}
+impl MappingItem {
+    /// Return a new builder for this type.
+    pub fn builder() -> MappingItemBuilder {
+        MappingItemBuilder::new()
+    }
+}
+///A reference to a resource that is either the source or the target of a mapping.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct MappingResourceReference {
+    ///An optional namespace qualifying the resource'stype.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ns: Option<url::Url>,
+    ///The semantic type of the resource.
+    #[serde(rename = "type")]
+    pub type_: String,
+    ///A resolvable URL reference to the base catalog or profile that this profile is tailoring.
+    pub href: crate::primitives::UriReference,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub props: Vec<Property>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<Link>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remarks: Option<crate::primitives::MarkupMultiline>,
+}
+/**Builder for [`MappingResourceReference`].
+
+Construct via [`MappingResourceReference::builder()`], chain setters, then call [`MappingResourceReferenceBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct MappingResourceReferenceBuilder {
+    ns: Option<url::Url>,
+    type_: Option<String>,
+    href: Option<crate::primitives::UriReference>,
+    props: Vec<Property>,
+    links: Vec<Link>,
+    remarks: Option<crate::primitives::MarkupMultiline>,
+}
+impl MappingResourceReferenceBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            ns: None,
+            type_: None,
+            href: None,
+            props: Vec::new(),
+            links: Vec::new(),
+            remarks: None,
+        }
+    }
+}
+impl Default for MappingResourceReferenceBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl MappingResourceReferenceBuilder {
+    ///Set the `ns` field.
+    pub fn ns(mut self, v: impl Into<url::Url>) -> Self {
+        self.ns = Some(v.into());
+        self
+    }
+    ///Set the `type` field.
+    pub fn type_(mut self, v: impl Into<String>) -> Self {
+        self.type_ = Some(v.into());
+        self
+    }
+    ///Set the `href` field.
+    pub fn href(mut self, v: impl Into<crate::primitives::UriReference>) -> Self {
+        self.href = Some(v.into());
+        self
+    }
+    ///Set the `props` field.
+    pub fn props(mut self, v: impl Into<Property>) -> Self {
+        self.props.push(v.into());
+        self
+    }
+    ///Set the `links` field.
+    pub fn links(mut self, v: impl Into<Link>) -> Self {
+        self.links.push(v.into());
+        self
+    }
+    ///Set the `remarks` field.
+    pub fn remarks(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.remarks = Some(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`MappingResourceReference`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<MappingResourceReference, BuildError> {
+        let type_ = self
+            .type_
+            .ok_or_else(|| BuildError::MissingField("required field `type` not set"))?;
+        let href = self
+            .href
+            .ok_or_else(|| BuildError::MissingField("required field `href` not set"))?;
+        Ok(MappingResourceReference {
+            ns: self.ns,
+            type_,
+            href,
+            props: self.props,
+            links: self.links,
+            remarks: self.remarks,
+        })
+    }
+}
+impl MappingResourceReference {
+    /// Return a new builder for this type.
+    pub fn builder() -> MappingResourceReferenceBuilder {
+        MappingResourceReferenceBuilder::new()
+    }
+}
+///Describes requirements, incompatibilities and gaps that are identified between a target and source in a mapping item.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct QualifierItem {
+    ///The focus of the qualifier.
+    pub subject: String,
+    ///The predicate describes how the qualifer applies to the subject.
+    pub predicate: String,
+    ///The category expresses the resolvable nature of the predicate.
+    pub category: String,
+    ///Details that outline what requirements must be met, or cannot be met. If the qualifier identifies a gap, this should idenfity the gap, and any incompatibilities.
+    pub description: crate::primitives::MarkupMultiline,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remarks: Option<crate::primitives::MarkupMultiline>,
+}
+/**Builder for [`QualifierItem`].
+
+Construct via [`QualifierItem::builder()`], chain setters, then call [`QualifierItemBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct QualifierItemBuilder {
+    subject: Option<String>,
+    predicate: Option<String>,
+    category: Option<String>,
+    description: Option<crate::primitives::MarkupMultiline>,
+    remarks: Option<crate::primitives::MarkupMultiline>,
+}
+impl QualifierItemBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            subject: None,
+            predicate: None,
+            category: None,
+            description: None,
+            remarks: None,
+        }
+    }
+}
+impl Default for QualifierItemBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl QualifierItemBuilder {
+    ///Set the `subject` field.
+    pub fn subject(mut self, v: impl Into<String>) -> Self {
+        self.subject = Some(v.into());
+        self
+    }
+    ///Set the `predicate` field.
+    pub fn predicate(mut self, v: impl Into<String>) -> Self {
+        self.predicate = Some(v.into());
+        self
+    }
+    ///Set the `category` field.
+    pub fn category(mut self, v: impl Into<String>) -> Self {
+        self.category = Some(v.into());
+        self
+    }
+    ///Set the `description` field.
+    pub fn description(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.description = Some(v.into());
+        self
+    }
+    ///Set the `remarks` field.
+    pub fn remarks(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.remarks = Some(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`QualifierItem`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<QualifierItem, BuildError> {
+        let subject = self
+            .subject
+            .ok_or_else(|| BuildError::MissingField("required field `subject` not set"))?;
+        let predicate = self
+            .predicate
+            .ok_or_else(|| BuildError::MissingField("required field `predicate` not set"))?;
+        let category = self
+            .category
+            .ok_or_else(|| BuildError::MissingField("required field `category` not set"))?;
+        let description = self
+            .description
+            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+        Ok(QualifierItem {
+            subject,
+            predicate,
+            category,
+            description,
+            remarks: self.remarks,
+        })
+    }
+}
+impl QualifierItem {
+    /// Return a new builder for this type.
+    pub fn builder() -> QualifierItemBuilder {
+        QualifierItemBuilder::new()
+    }
+}
+///Describes requirements, incompatibilities and gaps that are identified between a target and source in a mapping item.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct MappingProvenance {
+    ///
+    pub method: String,
+    ///
+    pub matching_rationale: String,
+    ///
+    pub status: String,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub confidence_score: Option<ConfidenceScore>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub coverage: Option<Coverage>,
+    ///
+    pub mapping_description: crate::primitives::MarkupMultiline,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub responsible_parties: Vec<ResponsibleParty>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub props: Vec<Property>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<Link>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remarks: Option<crate::primitives::MarkupMultiline>,
+}
+/**Builder for [`MappingProvenance`].
+
+Construct via [`MappingProvenance::builder()`], chain setters, then call [`MappingProvenanceBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct MappingProvenanceBuilder {
+    method: Option<String>,
+    matching_rationale: Option<String>,
+    status: Option<String>,
+    confidence_score: Option<ConfidenceScore>,
+    coverage: Option<Coverage>,
+    mapping_description: Option<crate::primitives::MarkupMultiline>,
+    responsible_parties: Vec<ResponsibleParty>,
+    props: Vec<Property>,
+    links: Vec<Link>,
+    remarks: Option<crate::primitives::MarkupMultiline>,
+}
+impl MappingProvenanceBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            method: None,
+            matching_rationale: None,
+            status: None,
+            confidence_score: None,
+            coverage: None,
+            mapping_description: None,
+            responsible_parties: Vec::new(),
+            props: Vec::new(),
+            links: Vec::new(),
+            remarks: None,
+        }
+    }
+}
+impl Default for MappingProvenanceBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl MappingProvenanceBuilder {
+    ///Set the `method` field.
+    pub fn method(mut self, v: impl Into<String>) -> Self {
+        self.method = Some(v.into());
+        self
+    }
+    ///Set the `matching-rationale` field.
+    pub fn matching_rationale(mut self, v: impl Into<String>) -> Self {
+        self.matching_rationale = Some(v.into());
+        self
+    }
+    ///Set the `status` field.
+    pub fn status(mut self, v: impl Into<String>) -> Self {
+        self.status = Some(v.into());
+        self
+    }
+    ///Set the `confidence-score` field.
+    pub fn confidence_score(mut self, v: impl Into<ConfidenceScore>) -> Self {
+        self.confidence_score = Some(v.into());
+        self
+    }
+    ///Set the `coverage` field.
+    pub fn coverage(mut self, v: impl Into<Coverage>) -> Self {
+        self.coverage = Some(v.into());
+        self
+    }
+    ///Set the `mapping-description` field.
+    pub fn mapping_description(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.mapping_description = Some(v.into());
+        self
+    }
+    ///Set the `responsible-parties` field.
+    pub fn responsible_parties(mut self, v: impl Into<ResponsibleParty>) -> Self {
+        self.responsible_parties.push(v.into());
+        self
+    }
+    ///Set the `props` field.
+    pub fn props(mut self, v: impl Into<Property>) -> Self {
+        self.props.push(v.into());
+        self
+    }
+    ///Set the `links` field.
+    pub fn links(mut self, v: impl Into<Link>) -> Self {
+        self.links.push(v.into());
+        self
+    }
+    ///Set the `remarks` field.
+    pub fn remarks(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.remarks = Some(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`MappingProvenance`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<MappingProvenance, BuildError> {
+        let method = self
+            .method
+            .ok_or_else(|| BuildError::MissingField("required field `method` not set"))?;
+        let matching_rationale = self.matching_rationale.ok_or_else(|| {
+            BuildError::MissingField("required field `matching-rationale` not set")
+        })?;
+        let status = self
+            .status
+            .ok_or_else(|| BuildError::MissingField("required field `status` not set"))?;
+        let mapping_description = self.mapping_description.ok_or_else(|| {
+            BuildError::MissingField("required field `mapping-description` not set")
+        })?;
+        Ok(MappingProvenance {
+            method,
+            matching_rationale,
+            status,
+            confidence_score: self.confidence_score,
+            coverage: self.coverage,
+            mapping_description,
+            responsible_parties: self.responsible_parties,
+            props: self.props,
+            links: self.links,
+            remarks: self.remarks,
+        })
+    }
+}
+impl MappingProvenance {
+    /// Return a new builder for this type.
+    pub fn builder() -> MappingProvenanceBuilder {
+        MappingProvenanceBuilder::new()
+    }
+}
+///Aby-idcollection of all controls that were not mapped at all in thismapping-collection. If a control is partially mapped, the parts of the control are not mappable, the gap and discrepancies should be documented in therelationship-gal.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct GapSummary {
+    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this mapping gap summary elsewhere inthis or other OSCAL instances. The locally definedUUIDof theSSPcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance).This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    pub uuid: uuid::Uuid,
+    ///
+    #[serde(default)]
+    pub unmapped_controls: Vec<SelectControlById>,
+}
+/**Builder for [`GapSummary`].
+
+Construct via [`GapSummary::builder()`], chain setters, then call [`GapSummaryBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct GapSummaryBuilder {
+    uuid: Option<uuid::Uuid>,
+    unmapped_controls: Vec<SelectControlById>,
+}
+impl GapSummaryBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            uuid: None,
+            unmapped_controls: Vec::new(),
+        }
+    }
+}
+impl Default for GapSummaryBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl GapSummaryBuilder {
+    ///Set the `uuid` field.
+    pub fn uuid(mut self, v: impl Into<uuid::Uuid>) -> Self {
+        self.uuid = Some(v.into());
+        self
+    }
+    ///Set the `unmapped-controls` field.
+    pub fn unmapped_controls(mut self, v: impl Into<SelectControlById>) -> Self {
+        self.unmapped_controls.push(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`GapSummary`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<GapSummary, BuildError> {
+        let uuid = self
+            .uuid
+            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        Ok(GapSummary {
+            uuid,
+            unmapped_controls: self.unmapped_controls,
+        })
+    }
+}
+impl GapSummary {
+    /// Return a new builder for this type.
+    pub fn builder() -> GapSummaryBuilder {
+        GapSummaryBuilder::new()
+    }
+}
+///This records either a string category or a decimal value from 0-1 representing a percentage. Both of these values describe an estimation of the author's confidence that this mapping is correct and accurate.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct ConfidenceScore {
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub category: Option<String>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub percentage: Option<f64>,
+}
+/**Builder for [`ConfidenceScore`].
+
+Construct via [`ConfidenceScore::builder()`], chain setters, then call [`ConfidenceScoreBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct ConfidenceScoreBuilder {
+    category: Option<String>,
+    percentage: Option<f64>,
+}
+impl ConfidenceScoreBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            category: None,
+            percentage: None,
+        }
+    }
+}
+impl Default for ConfidenceScoreBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl ConfidenceScoreBuilder {
+    ///Set the `category` field.
+    pub fn category(mut self, v: impl Into<String>) -> Self {
+        self.category = Some(v.into());
+        self
+    }
+    ///Set the `percentage` field.
+    pub fn percentage(mut self, v: impl Into<f64>) -> Self {
+        self.percentage = Some(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`ConfidenceScore`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<ConfidenceScore, BuildError> {
+        Ok(ConfidenceScore {
+            category: self.category,
+            percentage: self.percentage,
+        })
+    }
+}
+impl ConfidenceScore {
+    /// Return a new builder for this type.
+    pub fn builder() -> ConfidenceScoreBuilder {
+        ConfidenceScoreBuilder::new()
+    }
+}
+///A decimal value from 0-1, representing the percentage coverage of the targets by the sources.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct Coverage {
+    ///The method used to determine the coverage value.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub generation_method: Option<String>,
+    #[serde(rename = "target-coverage", skip_serializing_if = "Option::is_none")]
+    pub value: Option<f64>,
+}
+///A decimal value from 0-1, representing a percentage.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct Percentage {
+    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
+    pub value: Option<f64>,
+}
+///Description of the context and intended use of the mapping set.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct MappingDescription {
+    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
+    pub value: Option<crate::primitives::MarkupMultiline>,
 }
 ///Each OSCAL profile is defined by aprofileelement.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -9746,7 +10853,7 @@ pub struct Remove {
     ///Identify items to remove indicated by theirid.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub by_id: Option<String>,
-    ///Identify items to remove by the name of the item's information object name, e.g.titleorprop.
+    ///Identify items to remove by the name of the item's information object name, e.g.proporlink.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub by_item_name: Option<String>,
     ///Identify items to remove by the item'sns, which is the namespace associated with apart, orprop.
