@@ -14,7 +14,7 @@ use indexmap::IndexMap;
 ///
 /// Assemblies, fields, and flags are stored in insertion-order maps so that
 /// generated output is deterministic across runs.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub struct IrDb {
     /// All `define-assembly` definitions keyed by their `name` attribute.
     pub assemblies: IndexMap<String, AssemblyDef>,
@@ -28,6 +28,25 @@ pub struct IrDb {
 }
 
 impl IrDb {
+    /// The assembly that a reference named `name` resolves to from inside
+    /// metaschema `source`: that module's own local definition first, then the
+    /// shared one.
+    #[must_use]
+    pub fn resolve_assembly(&self, name: &str, source: &str) -> Option<&AssemblyDef> {
+        self.assemblies
+            .get(&format!("{name}@{source}"))
+            .or_else(|| self.assemblies.get(name))
+    }
+
+    /// The field that a reference named `name` resolves to from inside
+    /// metaschema `source` (see [`IrDb::resolve_assembly`]).
+    #[must_use]
+    pub fn resolve_field(&self, name: &str, source: &str) -> Option<&FieldDef> {
+        self.fields
+            .get(&format!("{name}@{source}"))
+            .or_else(|| self.fields.get(name))
+    }
+
     /// Returns `true` if the named assembly directly or transitively contains
     /// a reference back to itself (e.g. `control` → `controls: Vec<Control>`).
     ///
@@ -83,8 +102,14 @@ pub struct AssemblyDef {
     pub flags: Vec<FlagInstance>,
     /// Ordered list of model items from the `<model>` element.
     pub model: Vec<ModelItem>,
+    /// JSON grouping from a `<group-as>` child. Only inline definitions (inside a
+    /// `<model>`) carry one; it names the JSON key for the collection.
+    pub grouping: Option<GroupingConfig>,
     /// Short-name of the metaschema file that defined this assembly.
     pub source: String,
+    /// Rust type name assigned by `codegen::names`. Differs from the
+    /// camel-cased `name` only when another definition already uses that name.
+    pub rust_name: Option<String>,
 }
 
 /// An OSCAL `define-field` definition.
@@ -102,8 +127,13 @@ pub struct FieldDef {
     pub flags: Vec<FlagInstance>,
     /// JSON key for the value when flags make this field an object.
     pub json_value_key: Option<String>,
+    /// JSON grouping from a `<group-as>` child. Only inline definitions (inside a
+    /// `<model>`) carry one; it names the JSON key for the collection.
+    pub grouping: Option<GroupingConfig>,
     /// Short-name of the metaschema file that defined this field.
     pub source: String,
+    /// Rust type name assigned by `codegen::names` (see [`AssemblyDef::rust_name`]).
+    pub rust_name: Option<String>,
 }
 
 /// An OSCAL `define-flag` definition.

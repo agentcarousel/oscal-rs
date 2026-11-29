@@ -85,7 +85,7 @@ mod tests {
     fn load_catalog_from_str_parses_external_json() {
         let json = catalogs::embedded_catalog_json("hipaa").unwrap();
         let catalog = load_catalog_from_str(json).unwrap();
-        assert_ne!(catalog.all_controls().len(), 0);
+        assert_ne!(catalog.all_controls().len(), 0, "catalog has no controls");
     }
 
     #[test]

@@ -68,9 +68,7 @@ impl ImportSspBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<ImportSsp, BuildError> {
-        let href = self
-            .href
-            .ok_or_else(|| BuildError::MissingField("required field `href` not set"))?;
+        let href = self.href.ok_or(BuildError::MissingField("href"))?;
         Ok(ImportSsp {
             href,
             remarks: self.remarks,
@@ -87,6 +85,8 @@ impl ImportSsp {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct LocalObjective {
+    ///
+    pub control_id: String,
     ///A human-readable description of this control objective.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<crate::primitives::MarkupMultiline>,
@@ -109,6 +109,7 @@ Construct via [`LocalObjective::builder()`], chain setters, then call [`LocalObj
 #[must_use]
 #[derive(Debug)]
 pub struct LocalObjectiveBuilder {
+    control_id: Option<String>,
     description: Option<crate::primitives::MarkupMultiline>,
     props: Vec<Property>,
     links: Vec<Link>,
@@ -119,6 +120,7 @@ impl LocalObjectiveBuilder {
     /// Create an empty builder with all fields unset.
     pub fn new() -> Self {
         Self {
+            control_id: None,
             description: None,
             props: Vec::new(),
             links: Vec::new(),
@@ -133,22 +135,27 @@ impl Default for LocalObjectiveBuilder {
     }
 }
 impl LocalObjectiveBuilder {
+    ///Set the `control-id` field.
+    pub fn control_id(mut self, v: impl Into<String>) -> Self {
+        self.control_id = Some(v.into());
+        self
+    }
     ///Set the `description` field.
     pub fn description(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `parts` field.
+    ///Append one entry to the `parts` collection.
     pub fn parts(mut self, v: impl Into<Part>) -> Self {
         self.parts.push(v.into());
         self
@@ -164,7 +171,11 @@ impl LocalObjectiveBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<LocalObjective, BuildError> {
+        let control_id = self
+            .control_id
+            .ok_or(BuildError::MissingField("control-id"))?;
         Ok(LocalObjective {
+            control_id,
             description: self.description,
             props: self.props,
             links: self.links,
@@ -183,7 +194,7 @@ impl LocalObjective {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct AssessmentMethod {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this assessment method elsewhere inthis or other OSCAL instances. The locally definedUUIDof theassessment methodcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this assessment method elsewhere in this or other OSCAL instances. The locally defined UUID of the assessment method can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///A human-readable description of this assessment method.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -242,12 +253,12 @@ impl AssessmentMethodBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -268,12 +279,10 @@ impl AssessmentMethodBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<AssessmentMethod, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         let assessment_part = self
             .assessment_part
-            .ok_or_else(|| BuildError::MissingField("required field `assessment-part` not set"))?;
+            .ok_or(BuildError::MissingField("assessment-part"))?;
         Ok(AssessmentMethod {
             uuid,
             description: self.description,
@@ -294,7 +303,7 @@ impl AssessmentMethod {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Step {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this step elsewhere inthis or other OSCAL instances. The locally definedUUIDof thestep(in a series of steps) can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this step elsewhere in this or other OSCAL instances. The locally defined UUID of the step (in a series of steps) can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///The title for this step.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -368,12 +377,12 @@ impl StepBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -383,7 +392,7 @@ impl StepBuilder {
         self.reviewed_controls = Some(v.into());
         self
     }
-    ///Set the `responsible-roles` field.
+    ///Append one entry to the `responsible-roles` collection.
     pub fn responsible_roles(mut self, v: impl Into<ResponsibleRole>) -> Self {
         self.responsible_roles.push(v.into());
         self
@@ -399,12 +408,10 @@ impl StepBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Step, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(Step {
             uuid,
             title: self.title,
@@ -427,7 +434,7 @@ impl Step {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Activity {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this assessment activity elsewhere inthis or other OSCAL instances. The locally definedUUIDof theactivitycan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this assessment activity elsewhere in this or other OSCAL instances. The locally defined UUID of the activity can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///The title for this included activity.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -442,7 +449,7 @@ pub struct Activity {
     pub links: Vec<Link>,
     ///Identifies an individual step in a series of steps related to an activity, such as an assessment test or examination procedure.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub step: Vec<Step>,
+    pub steps: Vec<Step>,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
     pub related_controls: Option<ReviewedControls>,
@@ -464,7 +471,7 @@ pub struct ActivityBuilder {
     description: Option<crate::primitives::MarkupMultiline>,
     props: Vec<Property>,
     links: Vec<Link>,
-    step: Vec<Step>,
+    steps: Vec<Step>,
     related_controls: Option<ReviewedControls>,
     responsible_roles: Vec<ResponsibleRole>,
     remarks: Option<crate::primitives::MarkupMultiline>,
@@ -478,7 +485,7 @@ impl ActivityBuilder {
             description: None,
             props: Vec::new(),
             links: Vec::new(),
-            step: Vec::new(),
+            steps: Vec::new(),
             related_controls: None,
             responsible_roles: Vec::new(),
             remarks: None,
@@ -506,19 +513,19 @@ impl ActivityBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `step` field.
-    pub fn step(mut self, v: impl Into<Step>) -> Self {
-        self.step.push(v.into());
+    ///Append one entry to the `steps` collection.
+    pub fn steps(mut self, v: impl Into<Step>) -> Self {
+        self.steps.push(v.into());
         self
     }
     ///Set the `related-controls` field.
@@ -526,7 +533,7 @@ impl ActivityBuilder {
         self.related_controls = Some(v.into());
         self
     }
-    ///Set the `responsible-roles` field.
+    ///Append one entry to the `responsible-roles` collection.
     pub fn responsible_roles(mut self, v: impl Into<ResponsibleRole>) -> Self {
         self.responsible_roles.push(v.into());
         self
@@ -542,19 +549,17 @@ impl ActivityBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Activity, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(Activity {
             uuid,
             title: self.title,
             description,
             props: self.props,
             links: self.links,
-            step: self.step,
+            steps: self.steps,
             related_controls: self.related_controls,
             responsible_roles: self.responsible_roles,
             remarks: self.remarks,
@@ -567,15 +572,230 @@ impl Activity {
         ActivityBuilder::new()
     }
 }
+///The task is intended to occur on the specified date.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum TimingChoice1 {}
+#[serde(rename_all = "kebab-case")]
+pub struct OnDate {
+    ///The task must occur on the specified date.
+    pub date: chrono::DateTime<chrono::Utc>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remarks: Option<crate::primitives::MarkupMultiline>,
+}
+/**Builder for [`OnDate`].
+
+Construct via [`OnDate::builder()`], chain setters, then call [`OnDateBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct OnDateBuilder {
+    date: Option<chrono::DateTime<chrono::Utc>>,
+    remarks: Option<crate::primitives::MarkupMultiline>,
+}
+impl OnDateBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            date: None,
+            remarks: None,
+        }
+    }
+}
+impl Default for OnDateBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl OnDateBuilder {
+    ///Set the `date` field.
+    pub fn date(mut self, v: impl Into<chrono::DateTime<chrono::Utc>>) -> Self {
+        self.date = Some(v.into());
+        self
+    }
+    ///Set the `remarks` field.
+    pub fn remarks(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.remarks = Some(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`OnDate`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<OnDate, BuildError> {
+        let date = self.date.ok_or(BuildError::MissingField("date"))?;
+        Ok(OnDate {
+            date,
+            remarks: self.remarks,
+        })
+    }
+}
+impl OnDate {
+    /// Return a new builder for this type.
+    pub fn builder() -> OnDateBuilder {
+        OnDateBuilder::new()
+    }
+}
+///The task is intended to occur within the specified date range.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct WithinDateRange {
+    ///The task must occur on or after the specified date.
+    pub start: chrono::DateTime<chrono::Utc>,
+    ///The task must occur on or before the specified date.
+    pub end: chrono::DateTime<chrono::Utc>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remarks: Option<crate::primitives::MarkupMultiline>,
+}
+/**Builder for [`WithinDateRange`].
+
+Construct via [`WithinDateRange::builder()`], chain setters, then call [`WithinDateRangeBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct WithinDateRangeBuilder {
+    start: Option<chrono::DateTime<chrono::Utc>>,
+    end: Option<chrono::DateTime<chrono::Utc>>,
+    remarks: Option<crate::primitives::MarkupMultiline>,
+}
+impl WithinDateRangeBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            start: None,
+            end: None,
+            remarks: None,
+        }
+    }
+}
+impl Default for WithinDateRangeBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl WithinDateRangeBuilder {
+    ///Set the `start` field.
+    pub fn start(mut self, v: impl Into<chrono::DateTime<chrono::Utc>>) -> Self {
+        self.start = Some(v.into());
+        self
+    }
+    ///Set the `end` field.
+    pub fn end(mut self, v: impl Into<chrono::DateTime<chrono::Utc>>) -> Self {
+        self.end = Some(v.into());
+        self
+    }
+    ///Set the `remarks` field.
+    pub fn remarks(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.remarks = Some(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`WithinDateRange`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<WithinDateRange, BuildError> {
+        let start = self.start.ok_or(BuildError::MissingField("start"))?;
+        let end = self.end.ok_or(BuildError::MissingField("end"))?;
+        Ok(WithinDateRange {
+            start,
+            end,
+            remarks: self.remarks,
+        })
+    }
+}
+impl WithinDateRange {
+    /// Return a new builder for this type.
+    pub fn builder() -> WithinDateRangeBuilder {
+        WithinDateRangeBuilder::new()
+    }
+}
+///The task is intended to occur at the specified frequency.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct AtFrequency {
+    ///The task must occur after the specified period has elapsed.
+    pub period: u64,
+    ///The unit of time for the period.
+    pub unit: String,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remarks: Option<crate::primitives::MarkupMultiline>,
+}
+/**Builder for [`AtFrequency`].
+
+Construct via [`AtFrequency::builder()`], chain setters, then call [`AtFrequencyBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct AtFrequencyBuilder {
+    period: Option<u64>,
+    unit: Option<String>,
+    remarks: Option<crate::primitives::MarkupMultiline>,
+}
+impl AtFrequencyBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            period: None,
+            unit: None,
+            remarks: None,
+        }
+    }
+}
+impl Default for AtFrequencyBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl AtFrequencyBuilder {
+    ///Set the `period` field.
+    pub fn period(mut self, v: impl Into<u64>) -> Self {
+        self.period = Some(v.into());
+        self
+    }
+    ///Set the `unit` field.
+    pub fn unit(mut self, v: impl Into<String>) -> Self {
+        self.unit = Some(v.into());
+        self
+    }
+    ///Set the `remarks` field.
+    pub fn remarks(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.remarks = Some(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`AtFrequency`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<AtFrequency, BuildError> {
+        let period = self.period.ok_or(BuildError::MissingField("period"))?;
+        let unit = self.unit.ok_or(BuildError::MissingField("unit"))?;
+        Ok(AtFrequency {
+            period,
+            unit,
+            remarks: self.remarks,
+        })
+    }
+}
+impl AtFrequency {
+    /// Return a new builder for this type.
+    pub fn builder() -> AtFrequencyBuilder {
+        AtFrequencyBuilder::new()
+    }
+}
 ///The timing under which the task is intended to occur.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Timing {
+    ///The task is intended to occur on the specified date.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub timing_choice1: Option<TimingChoice1>,
+    pub on_date: Option<OnDate>,
+    ///The task is intended to occur within the specified date range.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub within_date_range: Option<WithinDateRange>,
+    ///The task is intended to occur at the specified frequency.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub at_frequency: Option<AtFrequency>,
 }
 /**Builder for [`Timing`].
 
@@ -583,13 +803,17 @@ Construct via [`Timing::builder()`], chain setters, then call [`TimingBuilder::b
 #[must_use]
 #[derive(Debug)]
 pub struct TimingBuilder {
-    timing_choice1: Option<TimingChoice1>,
+    on_date: Option<OnDate>,
+    within_date_range: Option<WithinDateRange>,
+    at_frequency: Option<AtFrequency>,
 }
 impl TimingBuilder {
     /// Create an empty builder with all fields unset.
     pub fn new() -> Self {
         Self {
-            timing_choice1: None,
+            on_date: None,
+            within_date_range: None,
+            at_frequency: None,
         }
     }
 }
@@ -599,9 +823,19 @@ impl Default for TimingBuilder {
     }
 }
 impl TimingBuilder {
-    ///Set the `timing_choice1` field.
-    pub fn timing_choice1(mut self, v: impl Into<TimingChoice1>) -> Self {
-        self.timing_choice1 = Some(v.into());
+    ///Set the `on-date` field.
+    pub fn on_date(mut self, v: impl Into<OnDate>) -> Self {
+        self.on_date = Some(v.into());
+        self
+    }
+    ///Set the `within-date-range` field.
+    pub fn within_date_range(mut self, v: impl Into<WithinDateRange>) -> Self {
+        self.within_date_range = Some(v.into());
+        self
+    }
+    ///Set the `at-frequency` field.
+    pub fn at_frequency(mut self, v: impl Into<AtFrequency>) -> Self {
+        self.at_frequency = Some(v.into());
         self
     }
     ///Consume the builder and return a fully constructed [`Timing`].
@@ -611,7 +845,9 @@ impl TimingBuilder {
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Timing, BuildError> {
         Ok(Timing {
-            timing_choice1: self.timing_choice1,
+            on_date: self.on_date,
+            within_date_range: self.within_date_range,
+            at_frequency: self.at_frequency,
         })
     }
 }
@@ -625,7 +861,7 @@ impl Timing {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Dependency {
-    ///Amachine-orientedidentifier reference to a unique task.
+    ///A machine-oriented identifier reference to a unique task.
     pub task_uuid: uuid::Uuid,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -673,7 +909,7 @@ impl DependencyBuilder {
     pub fn build(self) -> ::core::result::Result<Dependency, BuildError> {
         let task_uuid = self
             .task_uuid
-            .ok_or_else(|| BuildError::MissingField("required field `task-uuid` not set"))?;
+            .ok_or(BuildError::MissingField("task-uuid"))?;
         Ok(Dependency {
             task_uuid,
             remarks: self.remarks,
@@ -690,7 +926,7 @@ impl Dependency {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct AssociatedActivity {
-    ///Amachine-orientedidentifier reference to an activity defined in the list of activities.
+    ///A machine-oriented identifier reference to an activity defined in the list of activities.
     pub activity_uuid: uuid::Uuid,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -745,22 +981,22 @@ impl AssociatedActivityBuilder {
         self.activity_uuid = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `responsible-roles` field.
+    ///Append one entry to the `responsible-roles` collection.
     pub fn responsible_roles(mut self, v: impl Into<ResponsibleRole>) -> Self {
         self.responsible_roles.push(v.into());
         self
     }
-    ///Set the `subjects` field.
+    ///Append one entry to the `subjects` collection.
     pub fn subjects(mut self, v: impl Into<AssessmentSubject>) -> Self {
         self.subjects.push(v.into());
         self
@@ -778,7 +1014,7 @@ impl AssociatedActivityBuilder {
     pub fn build(self) -> ::core::result::Result<AssociatedActivity, BuildError> {
         let activity_uuid = self
             .activity_uuid
-            .ok_or_else(|| BuildError::MissingField("required field `activity-uuid` not set"))?;
+            .ok_or(BuildError::MissingField("activity-uuid"))?;
         Ok(AssociatedActivity {
             activity_uuid,
             props: self.props,
@@ -799,7 +1035,7 @@ impl AssociatedActivity {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Task {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this task elsewhere inthis or other OSCAL instances. The locally definedUUIDof thetaskcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this task elsewhere in this or other OSCAL instances. The locally defined UUID of the task can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///The type of task.
     #[serde(rename = "type")]
@@ -820,13 +1056,13 @@ pub struct Task {
     pub timing: Option<Timing>,
     ///Used to indicate that a task is dependent on another task.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub dependency: Vec<Dependency>,
+    pub dependencies: Vec<Dependency>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tasks: Vec<Task>,
     ///Identifies an individual activity to be performed as part of a task.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub associated_activity: Vec<AssociatedActivity>,
+    pub associated_activities: Vec<AssociatedActivity>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub subjects: Vec<AssessmentSubject>,
@@ -850,9 +1086,9 @@ pub struct TaskBuilder {
     props: Vec<Property>,
     links: Vec<Link>,
     timing: Option<Timing>,
-    dependency: Vec<Dependency>,
+    dependencies: Vec<Dependency>,
     tasks: Vec<Task>,
-    associated_activity: Vec<AssociatedActivity>,
+    associated_activities: Vec<AssociatedActivity>,
     subjects: Vec<AssessmentSubject>,
     responsible_roles: Vec<ResponsibleRole>,
     remarks: Option<crate::primitives::MarkupMultiline>,
@@ -868,9 +1104,9 @@ impl TaskBuilder {
             props: Vec::new(),
             links: Vec::new(),
             timing: None,
-            dependency: Vec::new(),
+            dependencies: Vec::new(),
             tasks: Vec::new(),
-            associated_activity: Vec::new(),
+            associated_activities: Vec::new(),
             subjects: Vec::new(),
             responsible_roles: Vec::new(),
             remarks: None,
@@ -903,12 +1139,12 @@ impl TaskBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -918,27 +1154,27 @@ impl TaskBuilder {
         self.timing = Some(v.into());
         self
     }
-    ///Set the `dependency` field.
-    pub fn dependency(mut self, v: impl Into<Dependency>) -> Self {
-        self.dependency.push(v.into());
+    ///Append one entry to the `dependencies` collection.
+    pub fn dependencies(mut self, v: impl Into<Dependency>) -> Self {
+        self.dependencies.push(v.into());
         self
     }
-    ///Set the `tasks` field.
+    ///Append one entry to the `tasks` collection.
     pub fn tasks(mut self, v: impl Into<Task>) -> Self {
         self.tasks.push(v.into());
         self
     }
-    ///Set the `associated-activity` field.
-    pub fn associated_activity(mut self, v: impl Into<AssociatedActivity>) -> Self {
-        self.associated_activity.push(v.into());
+    ///Append one entry to the `associated-activities` collection.
+    pub fn associated_activities(mut self, v: impl Into<AssociatedActivity>) -> Self {
+        self.associated_activities.push(v.into());
         self
     }
-    ///Set the `subjects` field.
+    ///Append one entry to the `subjects` collection.
     pub fn subjects(mut self, v: impl Into<AssessmentSubject>) -> Self {
         self.subjects.push(v.into());
         self
     }
-    ///Set the `responsible-roles` field.
+    ///Append one entry to the `responsible-roles` collection.
     pub fn responsible_roles(mut self, v: impl Into<ResponsibleRole>) -> Self {
         self.responsible_roles.push(v.into());
         self
@@ -954,15 +1190,9 @@ impl TaskBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Task, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let type_ = self
-            .type_
-            .ok_or_else(|| BuildError::MissingField("required field `type` not set"))?;
-        let title = self
-            .title
-            .ok_or_else(|| BuildError::MissingField("required field `title` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let type_ = self.type_.ok_or(BuildError::MissingField("type"))?;
+        let title = self.title.ok_or(BuildError::MissingField("title"))?;
         Ok(Task {
             uuid,
             type_,
@@ -971,9 +1201,9 @@ impl TaskBuilder {
             props: self.props,
             links: self.links,
             timing: self.timing,
-            dependency: self.dependency,
+            dependencies: self.dependencies,
             tasks: self.tasks,
-            associated_activity: self.associated_activity,
+            associated_activities: self.associated_activities,
             subjects: self.subjects,
             responsible_roles: self.responsible_roles,
             remarks: self.remarks,
@@ -985,12 +1215,6 @@ impl Task {
     pub fn builder() -> TaskBuilder {
         TaskBuilder::new()
     }
-}
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum ControlSelectionChoice1 {
-    IncludeAll(IncludeAll),
-    SelectControlById(Vec<SelectControlById>),
 }
 ///Identifies the controls being assessed. In the assessment plan, these are the planned controls. In the assessment results, these are the actual controls, and reflects any changes from the plan.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -1005,8 +1229,12 @@ pub struct ControlSelection {
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub links: Vec<Link>,
+    ///
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub control_selection_choice1: Option<ControlSelectionChoice1>,
+    pub include_all: Option<IncludeAll>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub include_controls: Vec<SelectControlById>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub exclude_controls: Vec<SelectControlById>,
@@ -1023,7 +1251,8 @@ pub struct ControlSelectionBuilder {
     description: Option<crate::primitives::MarkupMultiline>,
     props: Vec<Property>,
     links: Vec<Link>,
-    control_selection_choice1: Option<ControlSelectionChoice1>,
+    include_all: Option<IncludeAll>,
+    include_controls: Vec<SelectControlById>,
     exclude_controls: Vec<SelectControlById>,
     remarks: Option<crate::primitives::MarkupMultiline>,
 }
@@ -1034,7 +1263,8 @@ impl ControlSelectionBuilder {
             description: None,
             props: Vec::new(),
             links: Vec::new(),
-            control_selection_choice1: None,
+            include_all: None,
+            include_controls: Vec::new(),
             exclude_controls: Vec::new(),
             remarks: None,
         }
@@ -1051,22 +1281,27 @@ impl ControlSelectionBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `control_selection_choice1` field.
-    pub fn control_selection_choice1(mut self, v: impl Into<ControlSelectionChoice1>) -> Self {
-        self.control_selection_choice1 = Some(v.into());
+    ///Set the `include-all` field.
+    pub fn include_all(mut self, v: impl Into<IncludeAll>) -> Self {
+        self.include_all = Some(v.into());
         self
     }
-    ///Set the `exclude-controls` field.
+    ///Append one entry to the `include-controls` collection.
+    pub fn include_controls(mut self, v: impl Into<SelectControlById>) -> Self {
+        self.include_controls.push(v.into());
+        self
+    }
+    ///Append one entry to the `exclude-controls` collection.
     pub fn exclude_controls(mut self, v: impl Into<SelectControlById>) -> Self {
         self.exclude_controls.push(v.into());
         self
@@ -1086,7 +1321,8 @@ impl ControlSelectionBuilder {
             description: self.description,
             props: self.props,
             links: self.links,
-            control_selection_choice1: self.control_selection_choice1,
+            include_all: self.include_all,
+            include_controls: self.include_controls,
             exclude_controls: self.exclude_controls,
             remarks: self.remarks,
         })
@@ -1097,12 +1333,6 @@ impl ControlSelection {
     pub fn builder() -> ControlSelectionBuilder {
         ControlSelectionBuilder::new()
     }
-}
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum ControlObjectiveSelectionChoice1 {
-    IncludeAll(IncludeAll),
-    SelectObjectiveById(Vec<SelectObjectiveById>),
 }
 ///Identifies the control objectives of the assessment. In the assessment plan, these are the planned objectives. In the assessment results, these are the assessed objectives, and reflects any changes from the plan.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -1117,8 +1347,12 @@ pub struct ControlObjectiveSelection {
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub links: Vec<Link>,
+    ///
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub control_objective_selection_choice1: Option<ControlObjectiveSelectionChoice1>,
+    pub include_all: Option<IncludeAll>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub include_objectives: Vec<SelectObjectiveById>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub exclude_objectives: Vec<SelectObjectiveById>,
@@ -1135,7 +1369,8 @@ pub struct ControlObjectiveSelectionBuilder {
     description: Option<crate::primitives::MarkupMultiline>,
     props: Vec<Property>,
     links: Vec<Link>,
-    control_objective_selection_choice1: Option<ControlObjectiveSelectionChoice1>,
+    include_all: Option<IncludeAll>,
+    include_objectives: Vec<SelectObjectiveById>,
     exclude_objectives: Vec<SelectObjectiveById>,
     remarks: Option<crate::primitives::MarkupMultiline>,
 }
@@ -1146,7 +1381,8 @@ impl ControlObjectiveSelectionBuilder {
             description: None,
             props: Vec::new(),
             links: Vec::new(),
-            control_objective_selection_choice1: None,
+            include_all: None,
+            include_objectives: Vec::new(),
             exclude_objectives: Vec::new(),
             remarks: None,
         }
@@ -1163,25 +1399,27 @@ impl ControlObjectiveSelectionBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `control_objective_selection_choice1` field.
-    pub fn control_objective_selection_choice1(
-        mut self,
-        v: impl Into<ControlObjectiveSelectionChoice1>,
-    ) -> Self {
-        self.control_objective_selection_choice1 = Some(v.into());
+    ///Set the `include-all` field.
+    pub fn include_all(mut self, v: impl Into<IncludeAll>) -> Self {
+        self.include_all = Some(v.into());
         self
     }
-    ///Set the `exclude-objectives` field.
+    ///Append one entry to the `include-objectives` collection.
+    pub fn include_objectives(mut self, v: impl Into<SelectObjectiveById>) -> Self {
+        self.include_objectives.push(v.into());
+        self
+    }
+    ///Append one entry to the `exclude-objectives` collection.
     pub fn exclude_objectives(mut self, v: impl Into<SelectObjectiveById>) -> Self {
         self.exclude_objectives.push(v.into());
         self
@@ -1201,7 +1439,8 @@ impl ControlObjectiveSelectionBuilder {
             description: self.description,
             props: self.props,
             links: self.links,
-            control_objective_selection_choice1: self.control_objective_selection_choice1,
+            include_all: self.include_all,
+            include_objectives: self.include_objectives,
             exclude_objectives: self.exclude_objectives,
             remarks: self.remarks,
         })
@@ -1228,10 +1467,10 @@ pub struct ReviewedControls {
     pub links: Vec<Link>,
     ///Identifies the controls being assessed. In the assessment plan, these are the planned controls. In the assessment results, these are the actual controls, and reflects any changes from the plan.
     #[serde(default)]
-    pub control_selection: Vec<ControlSelection>,
+    pub control_selections: Vec<ControlSelection>,
     ///Identifies the control objectives of the assessment. In the assessment plan, these are the planned objectives. In the assessment results, these are the assessed objectives, and reflects any changes from the plan.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub control_objective_selection: Vec<ControlObjectiveSelection>,
+    pub control_objective_selections: Vec<ControlObjectiveSelection>,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remarks: Option<crate::primitives::MarkupMultiline>,
@@ -1245,8 +1484,8 @@ pub struct ReviewedControlsBuilder {
     description: Option<crate::primitives::MarkupMultiline>,
     props: Vec<Property>,
     links: Vec<Link>,
-    control_selection: Vec<ControlSelection>,
-    control_objective_selection: Vec<ControlObjectiveSelection>,
+    control_selections: Vec<ControlSelection>,
+    control_objective_selections: Vec<ControlObjectiveSelection>,
     remarks: Option<crate::primitives::MarkupMultiline>,
 }
 impl ReviewedControlsBuilder {
@@ -1256,8 +1495,8 @@ impl ReviewedControlsBuilder {
             description: None,
             props: Vec::new(),
             links: Vec::new(),
-            control_selection: Vec::new(),
-            control_objective_selection: Vec::new(),
+            control_selections: Vec::new(),
+            control_objective_selections: Vec::new(),
             remarks: None,
         }
     }
@@ -1273,24 +1512,24 @@ impl ReviewedControlsBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `control-selection` field.
-    pub fn control_selection(mut self, v: impl Into<ControlSelection>) -> Self {
-        self.control_selection.push(v.into());
+    ///Append one entry to the `control-selections` collection.
+    pub fn control_selections(mut self, v: impl Into<ControlSelection>) -> Self {
+        self.control_selections.push(v.into());
         self
     }
-    ///Set the `control-objective-selection` field.
-    pub fn control_objective_selection(mut self, v: impl Into<ControlObjectiveSelection>) -> Self {
-        self.control_objective_selection.push(v.into());
+    ///Append one entry to the `control-objective-selections` collection.
+    pub fn control_objective_selections(mut self, v: impl Into<ControlObjectiveSelection>) -> Self {
+        self.control_objective_selections.push(v.into());
         self
     }
     ///Set the `remarks` field.
@@ -1308,8 +1547,8 @@ impl ReviewedControlsBuilder {
             description: self.description,
             props: self.props,
             links: self.links,
-            control_selection: self.control_selection,
-            control_objective_selection: self.control_objective_selection,
+            control_selections: self.control_selections,
+            control_objective_selections: self.control_objective_selections,
             remarks: self.remarks,
         })
     }
@@ -1328,7 +1567,7 @@ pub struct SelectControlById {
     pub control_id: String,
     ///Used to constrain the selection to only specificity identified statements.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub statement_id: Vec<String>,
+    pub statement_ids: Vec<String>,
 }
 /**Builder for [`SelectControlById`].
 
@@ -1337,14 +1576,14 @@ Construct via [`SelectControlById::builder()`], chain setters, then call [`Selec
 #[derive(Debug)]
 pub struct SelectControlByIdBuilder {
     control_id: Option<String>,
-    statement_id: Vec<String>,
+    statement_ids: Vec<String>,
 }
 impl SelectControlByIdBuilder {
     /// Create an empty builder with all fields unset.
     pub fn new() -> Self {
         Self {
             control_id: None,
-            statement_id: Vec::new(),
+            statement_ids: Vec::new(),
         }
     }
 }
@@ -1359,9 +1598,9 @@ impl SelectControlByIdBuilder {
         self.control_id = Some(v.into());
         self
     }
-    ///Set the `statement-id` field.
-    pub fn statement_id(mut self, v: impl Into<String>) -> Self {
-        self.statement_id.push(v.into());
+    ///Append one entry to the `statement-ids` collection.
+    pub fn statement_ids(mut self, v: impl Into<String>) -> Self {
+        self.statement_ids.push(v.into());
         self
     }
     ///Consume the builder and return a fully constructed [`SelectControlById`].
@@ -1372,10 +1611,10 @@ impl SelectControlByIdBuilder {
     pub fn build(self) -> ::core::result::Result<SelectControlById, BuildError> {
         let control_id = self
             .control_id
-            .ok_or_else(|| BuildError::MissingField("required field `control-id` not set"))?;
+            .ok_or(BuildError::MissingField("control-id"))?;
         Ok(SelectControlById {
             control_id,
-            statement_id: self.statement_id,
+            statement_ids: self.statement_ids,
         })
     }
 }
@@ -1437,7 +1676,7 @@ impl SelectObjectiveByIdBuilder {
     pub fn build(self) -> ::core::result::Result<SelectObjectiveById, BuildError> {
         let objective_id = self
             .objective_id
-            .ok_or_else(|| BuildError::MissingField("required field `objective-id` not set"))?;
+            .ok_or(BuildError::MissingField("objective-id"))?;
         Ok(SelectObjectiveById {
             objective_id,
             remarks: self.remarks,
@@ -1454,7 +1693,7 @@ impl SelectObjectiveById {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Source {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference (in this or other OSCAL instances) an assessment activity to be performed as part of the event. The locally definedUUIDof thetaskcan be used to reference the data item locally or globally (e.g., in animported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference (in this or other OSCAL instances) an assessment activity to be performed as part of the event. The locally defined UUID of the task can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub task_uuid: uuid::Uuid,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1502,7 +1741,7 @@ impl SourceBuilder {
     pub fn build(self) -> ::core::result::Result<Source, BuildError> {
         let task_uuid = self
             .task_uuid
-            .ok_or_else(|| BuildError::MissingField("required field `task-uuid` not set"))?;
+            .ok_or(BuildError::MissingField("task-uuid"))?;
         Ok(Source {
             task_uuid,
             remarks: self.remarks,
@@ -1519,14 +1758,14 @@ impl Source {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct AssessmentSubjectPlaceholder {
-    ///Amachine-oriented,globally uniqueidentifier for a set of assessment subjects that will be identified by a task or an activity that is part of a task. The locally definedUUIDof theassessment subject placeholdercan be used to reference the data item locally or globally (e.g., in animported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier for a set of assessment subjects that will be identified by a task or an activity that is part of a task. The locally defined UUID of the assessment subject placeholder can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///A human-readable description of intent of this assessment subject placeholder.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<crate::primitives::MarkupMultiline>,
     ///Assessment subjects will be identified while conducting the referenced activity-instance.
     #[serde(default)]
-    pub source: Vec<Source>,
+    pub sources: Vec<Source>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub props: Vec<Property>,
@@ -1545,7 +1784,7 @@ Construct via [`AssessmentSubjectPlaceholder::builder()`], chain setters, then c
 pub struct AssessmentSubjectPlaceholderBuilder {
     uuid: Option<uuid::Uuid>,
     description: Option<crate::primitives::MarkupMultiline>,
-    source: Vec<Source>,
+    sources: Vec<Source>,
     props: Vec<Property>,
     links: Vec<Link>,
     remarks: Option<crate::primitives::MarkupMultiline>,
@@ -1556,7 +1795,7 @@ impl AssessmentSubjectPlaceholderBuilder {
         Self {
             uuid: None,
             description: None,
-            source: Vec::new(),
+            sources: Vec::new(),
             props: Vec::new(),
             links: Vec::new(),
             remarks: None,
@@ -1579,17 +1818,17 @@ impl AssessmentSubjectPlaceholderBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `source` field.
-    pub fn source(mut self, v: impl Into<Source>) -> Self {
-        self.source.push(v.into());
+    ///Append one entry to the `sources` collection.
+    pub fn sources(mut self, v: impl Into<Source>) -> Self {
+        self.sources.push(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -1605,13 +1844,11 @@ impl AssessmentSubjectPlaceholderBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<AssessmentSubjectPlaceholder, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         Ok(AssessmentSubjectPlaceholder {
             uuid,
             description: self.description,
-            source: self.source,
+            sources: self.sources,
             props: self.props,
             links: self.links,
             remarks: self.remarks,
@@ -1623,12 +1860,6 @@ impl AssessmentSubjectPlaceholder {
     pub fn builder() -> AssessmentSubjectPlaceholderBuilder {
         AssessmentSubjectPlaceholderBuilder::new()
     }
-}
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum AssessmentSubjectChoice1 {
-    IncludeAll(IncludeAll),
-    SelectSubjectById(Vec<SelectSubjectById>),
 }
 ///Identifies system elements being assessed, such as components, inventory items, and locations. In the assessment plan, this identifies a planned assessment subject. In the assessment results this is an actual assessment subject, and reflects any changes from the plan. exactly what will be the focus of this assessment. Any subjects not identified in this way are out-of-scope.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -1646,8 +1877,12 @@ pub struct AssessmentSubject {
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub links: Vec<Link>,
+    ///
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub assessment_subject_choice1: Option<AssessmentSubjectChoice1>,
+    pub include_all: Option<IncludeAll>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub include_subjects: Vec<SelectSubjectById>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub exclude_subjects: Vec<SelectSubjectById>,
@@ -1665,7 +1900,8 @@ pub struct AssessmentSubjectBuilder {
     description: Option<crate::primitives::MarkupMultiline>,
     props: Vec<Property>,
     links: Vec<Link>,
-    assessment_subject_choice1: Option<AssessmentSubjectChoice1>,
+    include_all: Option<IncludeAll>,
+    include_subjects: Vec<SelectSubjectById>,
     exclude_subjects: Vec<SelectSubjectById>,
     remarks: Option<crate::primitives::MarkupMultiline>,
 }
@@ -1677,7 +1913,8 @@ impl AssessmentSubjectBuilder {
             description: None,
             props: Vec::new(),
             links: Vec::new(),
-            assessment_subject_choice1: None,
+            include_all: None,
+            include_subjects: Vec::new(),
             exclude_subjects: Vec::new(),
             remarks: None,
         }
@@ -1699,22 +1936,27 @@ impl AssessmentSubjectBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `assessment_subject_choice1` field.
-    pub fn assessment_subject_choice1(mut self, v: impl Into<AssessmentSubjectChoice1>) -> Self {
-        self.assessment_subject_choice1 = Some(v.into());
+    ///Set the `include-all` field.
+    pub fn include_all(mut self, v: impl Into<IncludeAll>) -> Self {
+        self.include_all = Some(v.into());
         self
     }
-    ///Set the `exclude-subjects` field.
+    ///Append one entry to the `include-subjects` collection.
+    pub fn include_subjects(mut self, v: impl Into<SelectSubjectById>) -> Self {
+        self.include_subjects.push(v.into());
+        self
+    }
+    ///Append one entry to the `exclude-subjects` collection.
     pub fn exclude_subjects(mut self, v: impl Into<SelectSubjectById>) -> Self {
         self.exclude_subjects.push(v.into());
         self
@@ -1730,15 +1972,14 @@ impl AssessmentSubjectBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<AssessmentSubject, BuildError> {
-        let type_ = self
-            .type_
-            .ok_or_else(|| BuildError::MissingField("required field `type` not set"))?;
+        let type_ = self.type_.ok_or(BuildError::MissingField("type"))?;
         Ok(AssessmentSubject {
             type_,
             description: self.description,
             props: self.props,
             links: self.links,
-            assessment_subject_choice1: self.assessment_subject_choice1,
+            include_all: self.include_all,
+            include_subjects: self.include_subjects,
             exclude_subjects: self.exclude_subjects,
             remarks: self.remarks,
         })
@@ -1757,6 +1998,9 @@ pub struct SelectSubjectById {
     ///
     pub subject_uuid: String,
     ///
+    #[serde(rename = "type")]
+    pub type_: String,
+    ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub props: Vec<Property>,
     ///
@@ -1773,6 +2017,7 @@ Construct via [`SelectSubjectById::builder()`], chain setters, then call [`Selec
 #[derive(Debug)]
 pub struct SelectSubjectByIdBuilder {
     subject_uuid: Option<String>,
+    type_: Option<String>,
     props: Vec<Property>,
     links: Vec<Link>,
     remarks: Option<crate::primitives::MarkupMultiline>,
@@ -1782,6 +2027,7 @@ impl SelectSubjectByIdBuilder {
     pub fn new() -> Self {
         Self {
             subject_uuid: None,
+            type_: None,
             props: Vec::new(),
             links: Vec::new(),
             remarks: None,
@@ -1799,12 +2045,17 @@ impl SelectSubjectByIdBuilder {
         self.subject_uuid = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Set the `type` field.
+    pub fn type_(mut self, v: impl Into<String>) -> Self {
+        self.type_ = Some(v.into());
+        self
+    }
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -1822,9 +2073,11 @@ impl SelectSubjectByIdBuilder {
     pub fn build(self) -> ::core::result::Result<SelectSubjectById, BuildError> {
         let subject_uuid = self
             .subject_uuid
-            .ok_or_else(|| BuildError::MissingField("required field `subject-uuid` not set"))?;
+            .ok_or(BuildError::MissingField("subject-uuid"))?;
+        let type_ = self.type_.ok_or(BuildError::MissingField("type"))?;
         Ok(SelectSubjectById {
             subject_uuid,
+            type_,
             props: self.props,
             links: self.links,
             remarks: self.remarks,
@@ -1837,12 +2090,15 @@ impl SelectSubjectById {
         SelectSubjectByIdBuilder::new()
     }
 }
-///Ahuman-orientedidentifier reference to a resource. Use type to indicate whether the identified resource is a component, inventory item, location, user, or something else.
+///A human-oriented identifier reference to a resource. Use type to indicate whether the identified resource is a component, inventory item, location, user, or something else.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct SubjectReference {
     ///
     pub subject_uuid: String,
+    ///
+    #[serde(rename = "type")]
+    pub type_: String,
     ///The title or name for the referenced subject.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title: Option<crate::primitives::MarkupLine>,
@@ -1863,6 +2119,7 @@ Construct via [`SubjectReference::builder()`], chain setters, then call [`Subjec
 #[derive(Debug)]
 pub struct SubjectReferenceBuilder {
     subject_uuid: Option<String>,
+    type_: Option<String>,
     title: Option<crate::primitives::MarkupLine>,
     props: Vec<Property>,
     links: Vec<Link>,
@@ -1873,6 +2130,7 @@ impl SubjectReferenceBuilder {
     pub fn new() -> Self {
         Self {
             subject_uuid: None,
+            type_: None,
             title: None,
             props: Vec::new(),
             links: Vec::new(),
@@ -1891,17 +2149,22 @@ impl SubjectReferenceBuilder {
         self.subject_uuid = Some(v.into());
         self
     }
+    ///Set the `type` field.
+    pub fn type_(mut self, v: impl Into<String>) -> Self {
+        self.type_ = Some(v.into());
+        self
+    }
     ///Set the `title` field.
     pub fn title(mut self, v: impl Into<crate::primitives::MarkupLine>) -> Self {
         self.title = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -1919,9 +2182,11 @@ impl SubjectReferenceBuilder {
     pub fn build(self) -> ::core::result::Result<SubjectReference, BuildError> {
         let subject_uuid = self
             .subject_uuid
-            .ok_or_else(|| BuildError::MissingField("required field `subject-uuid` not set"))?;
+            .ok_or(BuildError::MissingField("subject-uuid"))?;
+        let type_ = self.type_.ok_or(BuildError::MissingField("type"))?;
         Ok(SubjectReference {
             subject_uuid,
+            type_,
             title: self.title,
             props: self.props,
             links: self.links,
@@ -1939,7 +2204,7 @@ impl SubjectReference {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct UsesComponent {
-    ///Amachine-orientedidentifier reference to a component that is implemented as part of an inventory item.
+    ///A machine-oriented identifier reference to a component that is implemented as part of an inventory item.
     pub component_uuid: uuid::Uuid,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -1989,17 +2254,17 @@ impl UsesComponentBuilder {
         self.component_uuid = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `responsible-parties` field.
+    ///Append one entry to the `responsible-parties` collection.
     pub fn responsible_parties(mut self, v: impl Into<ResponsibleParty>) -> Self {
         self.responsible_parties.push(v.into());
         self
@@ -2017,7 +2282,7 @@ impl UsesComponentBuilder {
     pub fn build(self) -> ::core::result::Result<UsesComponent, BuildError> {
         let component_uuid = self
             .component_uuid
-            .ok_or_else(|| BuildError::MissingField("required field `component-uuid` not set"))?;
+            .ok_or(BuildError::MissingField("component-uuid"))?;
         Ok(UsesComponent {
             component_uuid,
             props: self.props,
@@ -2037,7 +2302,7 @@ impl UsesComponent {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct AssessmentPlatform {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this assessment platform elsewhere in this or other OSCAL instances. The locally definedUUIDof theassessment platformcan be used to reference the data item locally or globally (e.g., in animported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this assessment platform elsewhere in this or other OSCAL instances. The locally defined UUID of the assessment platform can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///The title or name for the assessment platform.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2050,7 +2315,7 @@ pub struct AssessmentPlatform {
     pub links: Vec<Link>,
     ///The set of components that are used by the assessment platform.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub uses_component: Vec<UsesComponent>,
+    pub uses_components: Vec<UsesComponent>,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remarks: Option<crate::primitives::MarkupMultiline>,
@@ -2065,7 +2330,7 @@ pub struct AssessmentPlatformBuilder {
     title: Option<crate::primitives::MarkupLine>,
     props: Vec<Property>,
     links: Vec<Link>,
-    uses_component: Vec<UsesComponent>,
+    uses_components: Vec<UsesComponent>,
     remarks: Option<crate::primitives::MarkupMultiline>,
 }
 impl AssessmentPlatformBuilder {
@@ -2076,7 +2341,7 @@ impl AssessmentPlatformBuilder {
             title: None,
             props: Vec::new(),
             links: Vec::new(),
-            uses_component: Vec::new(),
+            uses_components: Vec::new(),
             remarks: None,
         }
     }
@@ -2097,19 +2362,19 @@ impl AssessmentPlatformBuilder {
         self.title = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `uses-component` field.
-    pub fn uses_component(mut self, v: impl Into<UsesComponent>) -> Self {
-        self.uses_component.push(v.into());
+    ///Append one entry to the `uses-components` collection.
+    pub fn uses_components(mut self, v: impl Into<UsesComponent>) -> Self {
+        self.uses_components.push(v.into());
         self
     }
     ///Set the `remarks` field.
@@ -2123,15 +2388,13 @@ impl AssessmentPlatformBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<AssessmentPlatform, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         Ok(AssessmentPlatform {
             uuid,
             title: self.title,
             props: self.props,
             links: self.links,
-            uses_component: self.uses_component,
+            uses_components: self.uses_components,
             remarks: self.remarks,
         })
     }
@@ -2151,7 +2414,7 @@ pub struct AssessmentAssets {
     pub components: Vec<SystemComponent>,
     ///Used to represent the toolset used to perform aspects of the assessment.
     #[serde(default)]
-    pub assessment_platform: Vec<AssessmentPlatform>,
+    pub assessment_platforms: Vec<AssessmentPlatform>,
 }
 /**Builder for [`AssessmentAssets`].
 
@@ -2160,14 +2423,14 @@ Construct via [`AssessmentAssets::builder()`], chain setters, then call [`Assess
 #[derive(Debug)]
 pub struct AssessmentAssetsBuilder {
     components: Vec<SystemComponent>,
-    assessment_platform: Vec<AssessmentPlatform>,
+    assessment_platforms: Vec<AssessmentPlatform>,
 }
 impl AssessmentAssetsBuilder {
     /// Create an empty builder with all fields unset.
     pub fn new() -> Self {
         Self {
             components: Vec::new(),
-            assessment_platform: Vec::new(),
+            assessment_platforms: Vec::new(),
         }
     }
 }
@@ -2177,14 +2440,14 @@ impl Default for AssessmentAssetsBuilder {
     }
 }
 impl AssessmentAssetsBuilder {
-    ///Set the `components` field.
+    ///Append one entry to the `components` collection.
     pub fn components(mut self, v: impl Into<SystemComponent>) -> Self {
         self.components.push(v.into());
         self
     }
-    ///Set the `assessment-platform` field.
-    pub fn assessment_platform(mut self, v: impl Into<AssessmentPlatform>) -> Self {
-        self.assessment_platform.push(v.into());
+    ///Append one entry to the `assessment-platforms` collection.
+    pub fn assessment_platforms(mut self, v: impl Into<AssessmentPlatform>) -> Self {
+        self.assessment_platforms.push(v.into());
         self
     }
     ///Consume the builder and return a fully constructed [`AssessmentAssets`].
@@ -2195,7 +2458,7 @@ impl AssessmentAssetsBuilder {
     pub fn build(self) -> ::core::result::Result<AssessmentAssets, BuildError> {
         Ok(AssessmentAssets {
             components: self.components,
-            assessment_platform: self.assessment_platform,
+            assessment_platforms: self.assessment_platforms,
         })
     }
 }
@@ -2208,7 +2471,7 @@ impl AssessmentAssets {
 ///A determination of if the objective is satisfied or not within a given system.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub struct Status {
+pub struct FindingTargetStatus {
     ///An indication as to whether the objective is satisfied or not.
     pub state: String,
     ///The reason the objective was given it's status.
@@ -2218,17 +2481,17 @@ pub struct Status {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remarks: Option<crate::primitives::MarkupMultiline>,
 }
-/**Builder for [`Status`].
+/**Builder for [`FindingTargetStatus`].
 
-Construct via [`Status::builder()`], chain setters, then call [`StatusBuilder::build()`].*/
+Construct via [`FindingTargetStatus::builder()`], chain setters, then call [`FindingTargetStatusBuilder::build()`].*/
 #[must_use]
 #[derive(Debug)]
-pub struct StatusBuilder {
+pub struct FindingTargetStatusBuilder {
     state: Option<String>,
     reason: Option<String>,
     remarks: Option<crate::primitives::MarkupMultiline>,
 }
-impl StatusBuilder {
+impl FindingTargetStatusBuilder {
     /// Create an empty builder with all fields unset.
     pub fn new() -> Self {
         Self {
@@ -2238,12 +2501,12 @@ impl StatusBuilder {
         }
     }
 }
-impl Default for StatusBuilder {
+impl Default for FindingTargetStatusBuilder {
     fn default() -> Self {
         Self::new()
     }
 }
-impl StatusBuilder {
+impl FindingTargetStatusBuilder {
     ///Set the `state` field.
     pub fn state(mut self, v: impl Into<String>) -> Self {
         self.state = Some(v.into());
@@ -2259,26 +2522,24 @@ impl StatusBuilder {
         self.remarks = Some(v.into());
         self
     }
-    ///Consume the builder and return a fully constructed [`Status`].
+    ///Consume the builder and return a fully constructed [`FindingTargetStatus`].
     ///
     /// # Errors
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
-    pub fn build(self) -> ::core::result::Result<Status, BuildError> {
-        let state = self
-            .state
-            .ok_or_else(|| BuildError::MissingField("required field `state` not set"))?;
-        Ok(Status {
+    pub fn build(self) -> ::core::result::Result<FindingTargetStatus, BuildError> {
+        let state = self.state.ok_or(BuildError::MissingField("state"))?;
+        Ok(FindingTargetStatus {
             state,
             reason: self.reason,
             remarks: self.remarks,
         })
     }
 }
-impl Status {
+impl FindingTargetStatus {
     /// Return a new builder for this type.
-    pub fn builder() -> StatusBuilder {
-        StatusBuilder::new()
+    pub fn builder() -> FindingTargetStatusBuilder {
+        FindingTargetStatusBuilder::new()
     }
 }
 ///Captures an assessor's conclusions regarding the degree to which an objective is satisfied.
@@ -2288,7 +2549,7 @@ pub struct FindingTarget {
     ///Identifies the type of the target.
     #[serde(rename = "type")]
     pub type_: String,
-    ///Amachine-orientedidentifier reference for a specific target qualified by thetype.
+    ///A machine-oriented identifier reference for a specific target qualified by the type.
     pub target_id: String,
     ///The title for this objective status.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2303,7 +2564,7 @@ pub struct FindingTarget {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub links: Vec<Link>,
     ///A determination of if the objective is satisfied or not within a given system.
-    pub status: Status,
+    pub status: FindingTargetStatus,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
     pub implementation_status: Option<ImplementationStatus>,
@@ -2323,7 +2584,7 @@ pub struct FindingTargetBuilder {
     description: Option<crate::primitives::MarkupMultiline>,
     props: Vec<Property>,
     links: Vec<Link>,
-    status: Option<Status>,
+    status: Option<FindingTargetStatus>,
     implementation_status: Option<ImplementationStatus>,
     remarks: Option<crate::primitives::MarkupMultiline>,
 }
@@ -2369,18 +2630,18 @@ impl FindingTargetBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
     ///Set the `status` field.
-    pub fn status(mut self, v: impl Into<Status>) -> Self {
+    pub fn status(mut self, v: impl Into<FindingTargetStatus>) -> Self {
         self.status = Some(v.into());
         self
     }
@@ -2400,15 +2661,11 @@ impl FindingTargetBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<FindingTarget, BuildError> {
-        let type_ = self
-            .type_
-            .ok_or_else(|| BuildError::MissingField("required field `type` not set"))?;
+        let type_ = self.type_.ok_or(BuildError::MissingField("type"))?;
         let target_id = self
             .target_id
-            .ok_or_else(|| BuildError::MissingField("required field `target-id` not set"))?;
-        let status = self
-            .status
-            .ok_or_else(|| BuildError::MissingField("required field `status` not set"))?;
+            .ok_or(BuildError::MissingField("target-id"))?;
+        let status = self.status.ok_or(BuildError::MissingField("status"))?;
         Ok(FindingTarget {
             type_,
             target_id,
@@ -2432,7 +2689,7 @@ impl FindingTarget {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Finding {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this finding inthis or other OSCAL instances. The locally definedUUIDof thefindingcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this finding in this or other OSCAL instances. The locally defined UUID of the finding can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///The title for this finding.
     pub title: crate::primitives::MarkupLine,
@@ -2449,7 +2706,7 @@ pub struct Finding {
     pub origins: Vec<Origin>,
     ///
     pub target: FindingTarget,
-    ///Amachine-orientedidentifier reference to the implementation statement in the SSP to which this finding is related.
+    ///A machine-oriented identifier reference to the implementation statement in the SSP to which this finding is related.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub implementation_statement_uuid: Option<uuid::Uuid>,
     ///
@@ -2519,17 +2776,17 @@ impl FindingBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `origins` field.
+    ///Append one entry to the `origins` collection.
     pub fn origins(mut self, v: impl Into<Origin>) -> Self {
         self.origins.push(v.into());
         self
@@ -2544,12 +2801,12 @@ impl FindingBuilder {
         self.implementation_statement_uuid = Some(v.into());
         self
     }
-    ///Set the `related-observations` field.
+    ///Append one entry to the `related-observations` collection.
     pub fn related_observations(mut self, v: impl Into<RelatedObservation>) -> Self {
         self.related_observations.push(v.into());
         self
     }
-    ///Set the `related-risks` field.
+    ///Append one entry to the `related-risks` collection.
     pub fn related_risks(mut self, v: impl Into<AssociatedRisk>) -> Self {
         self.related_risks.push(v.into());
         self
@@ -2565,18 +2822,12 @@ impl FindingBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Finding, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let title = self
-            .title
-            .ok_or_else(|| BuildError::MissingField("required field `title` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let title = self.title.ok_or(BuildError::MissingField("title"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
-        let target = self
-            .target
-            .ok_or_else(|| BuildError::MissingField("required field `target` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
+        let target = self.target.ok_or(BuildError::MissingField("target"))?;
         Ok(Finding {
             uuid,
             title,
@@ -2602,7 +2853,7 @@ impl Finding {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct RelatedObservation {
-    ///Amachine-orientedidentifier reference to an observation defined in the list of observations.
+    ///A machine-oriented identifier reference to an observation defined in the list of observations.
     pub observation_uuid: uuid::Uuid,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2650,7 +2901,7 @@ impl RelatedObservationBuilder {
     pub fn build(self) -> ::core::result::Result<RelatedObservation, BuildError> {
         let observation_uuid = self
             .observation_uuid
-            .ok_or_else(|| BuildError::MissingField("required field `observation-uuid` not set"))?;
+            .ok_or(BuildError::MissingField("observation-uuid"))?;
         Ok(RelatedObservation {
             observation_uuid,
             remarks: self.remarks,
@@ -2667,7 +2918,7 @@ impl RelatedObservation {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct AssociatedRisk {
-    ///Amachine-orientedidentifier reference to a risk defined in the list of risks.
+    ///A machine-oriented identifier reference to a risk defined in the list of risks.
     pub risk_uuid: uuid::Uuid,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2715,7 +2966,7 @@ impl AssociatedRiskBuilder {
     pub fn build(self) -> ::core::result::Result<AssociatedRisk, BuildError> {
         let risk_uuid = self
             .risk_uuid
-            .ok_or_else(|| BuildError::MissingField("required field `risk-uuid` not set"))?;
+            .ok_or(BuildError::MissingField("risk-uuid"))?;
         Ok(AssociatedRisk {
             risk_uuid,
             remarks: self.remarks,
@@ -2787,12 +3038,12 @@ impl RelevantEvidenceBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -2810,7 +3061,7 @@ impl RelevantEvidenceBuilder {
     pub fn build(self) -> ::core::result::Result<RelevantEvidence, BuildError> {
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(RelevantEvidence {
             href: self.href,
             description,
@@ -2830,7 +3081,7 @@ impl RelevantEvidence {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Observation {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this observation elsewhere inthis or other OSCAL instances. The locally definedUUIDof theobservationcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this observation elsewhere in this or other OSCAL instances. The locally defined UUID of the observation can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///The title for this observation.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2845,10 +3096,10 @@ pub struct Observation {
     pub links: Vec<Link>,
     ///Identifies how the observation was made.
     #[serde(default)]
-    pub method: Vec<String>,
+    pub methods: Vec<String>,
     ///Identifies the nature of the observation. More than one may be used to further qualify and enable filtering.
-    #[serde(rename = "type", default, skip_serializing_if = "Vec::is_empty")]
-    pub type_: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub types: Vec<String>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub origins: Vec<Origin>,
@@ -2878,8 +3129,8 @@ pub struct ObservationBuilder {
     description: Option<crate::primitives::MarkupMultiline>,
     props: Vec<Property>,
     links: Vec<Link>,
-    method: Vec<String>,
-    type_: Vec<String>,
+    methods: Vec<String>,
+    types: Vec<String>,
     origins: Vec<Origin>,
     subjects: Vec<SubjectReference>,
     relevant_evidence: Vec<RelevantEvidence>,
@@ -2896,8 +3147,8 @@ impl ObservationBuilder {
             description: None,
             props: Vec::new(),
             links: Vec::new(),
-            method: Vec::new(),
-            type_: Vec::new(),
+            methods: Vec::new(),
+            types: Vec::new(),
             origins: Vec::new(),
             subjects: Vec::new(),
             relevant_evidence: Vec::new(),
@@ -2928,37 +3179,37 @@ impl ObservationBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `method` field.
-    pub fn method(mut self, v: impl Into<String>) -> Self {
-        self.method.push(v.into());
+    ///Append one entry to the `methods` collection.
+    pub fn methods(mut self, v: impl Into<String>) -> Self {
+        self.methods.push(v.into());
         self
     }
-    ///Set the `type` field.
-    pub fn type_(mut self, v: impl Into<String>) -> Self {
-        self.type_.push(v.into());
+    ///Append one entry to the `types` collection.
+    pub fn types(mut self, v: impl Into<String>) -> Self {
+        self.types.push(v.into());
         self
     }
-    ///Set the `origins` field.
+    ///Append one entry to the `origins` collection.
     pub fn origins(mut self, v: impl Into<Origin>) -> Self {
         self.origins.push(v.into());
         self
     }
-    ///Set the `subjects` field.
+    ///Append one entry to the `subjects` collection.
     pub fn subjects(mut self, v: impl Into<SubjectReference>) -> Self {
         self.subjects.push(v.into());
         self
     }
-    ///Set the `relevant-evidence` field.
+    ///Append one entry to the `relevant-evidence` collection.
     pub fn relevant_evidence(mut self, v: impl Into<RelevantEvidence>) -> Self {
         self.relevant_evidence.push(v.into());
         self
@@ -2984,23 +3235,21 @@ impl ObservationBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Observation, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         let collected = self
             .collected
-            .ok_or_else(|| BuildError::MissingField("required field `collected` not set"))?;
+            .ok_or(BuildError::MissingField("collected"))?;
         Ok(Observation {
             uuid,
             title: self.title,
             description,
             props: self.props,
             links: self.links,
-            method: self.method,
-            type_: self.type_,
+            methods: self.methods,
+            types: self.types,
             origins: self.origins,
             subjects: self.subjects,
             relevant_evidence: self.relevant_evidence,
@@ -3051,12 +3300,12 @@ impl Default for OriginBuilder {
     }
 }
 impl OriginBuilder {
-    ///Set the `actors` field.
+    ///Append one entry to the `actors` collection.
     pub fn actors(mut self, v: impl Into<OriginActor>) -> Self {
         self.actors.push(v.into());
         self
     }
-    ///Set the `related-tasks` field.
+    ///Append one entry to the `related-tasks` collection.
     pub fn related_tasks(mut self, v: impl Into<RelatedTask>) -> Self {
         self.related_tasks.push(v.into());
         self
@@ -3086,7 +3335,7 @@ pub struct OriginActor {
     ///The kind of actor.
     #[serde(rename = "type")]
     pub type_: String,
-    ///Amachine-orientedidentifier reference to the tool or person based on the associated type.
+    ///A machine-oriented identifier reference to the tool or person based on the associated type.
     pub actor_uuid: uuid::Uuid,
     ///For a party, this can optionally be used to specify the role the actor was performing.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -3143,12 +3392,12 @@ impl OriginActorBuilder {
         self.role_id = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -3159,12 +3408,10 @@ impl OriginActorBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<OriginActor, BuildError> {
-        let type_ = self
-            .type_
-            .ok_or_else(|| BuildError::MissingField("required field `type` not set"))?;
+        let type_ = self.type_.ok_or(BuildError::MissingField("type"))?;
         let actor_uuid = self
             .actor_uuid
-            .ok_or_else(|| BuildError::MissingField("required field `actor-uuid` not set"))?;
+            .ok_or(BuildError::MissingField("actor-uuid"))?;
         Ok(OriginActor {
             type_,
             actor_uuid,
@@ -3184,7 +3431,7 @@ impl OriginActor {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct IdentifiedSubject {
-    ///Amachine-orientedidentifier reference to a unique assessment subject placeholder defined by this task.
+    ///A machine-oriented identifier reference to a unique assessment subject placeholder defined by this task.
     pub subject_placeholder_uuid: uuid::Uuid,
     ///
     #[serde(default)]
@@ -3219,7 +3466,7 @@ impl IdentifiedSubjectBuilder {
         self.subject_placeholder_uuid = Some(v.into());
         self
     }
-    ///Set the `subjects` field.
+    ///Append one entry to the `subjects` collection.
     pub fn subjects(mut self, v: impl Into<AssessmentSubject>) -> Self {
         self.subjects.push(v.into());
         self
@@ -3230,9 +3477,9 @@ impl IdentifiedSubjectBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<IdentifiedSubject, BuildError> {
-        let subject_placeholder_uuid = self.subject_placeholder_uuid.ok_or_else(|| {
-            BuildError::MissingField("required field `subject-placeholder-uuid` not set")
-        })?;
+        let subject_placeholder_uuid = self
+            .subject_placeholder_uuid
+            .ok_or(BuildError::MissingField("subject-placeholder-uuid"))?;
         Ok(IdentifiedSubject {
             subject_placeholder_uuid,
             subjects: self.subjects,
@@ -3249,7 +3496,7 @@ impl IdentifiedSubject {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct RelatedTask {
-    ///Amachine-orientedidentifier reference to a unique task.
+    ///A machine-oriented identifier reference to a unique task.
     pub task_uuid: uuid::Uuid,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -3309,22 +3556,22 @@ impl RelatedTaskBuilder {
         self.task_uuid = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `responsible-parties` field.
+    ///Append one entry to the `responsible-parties` collection.
     pub fn responsible_parties(mut self, v: impl Into<ResponsibleParty>) -> Self {
         self.responsible_parties.push(v.into());
         self
     }
-    ///Set the `subjects` field.
+    ///Append one entry to the `subjects` collection.
     pub fn subjects(mut self, v: impl Into<AssessmentSubject>) -> Self {
         self.subjects.push(v.into());
         self
@@ -3347,7 +3594,7 @@ impl RelatedTaskBuilder {
     pub fn build(self) -> ::core::result::Result<RelatedTask, BuildError> {
         let task_uuid = self
             .task_uuid
-            .ok_or_else(|| BuildError::MissingField("required field `task-uuid` not set"))?;
+            .ok_or(BuildError::MissingField("task-uuid"))?;
         Ok(RelatedTask {
             task_uuid,
             props: self.props,
@@ -3381,9 +3628,9 @@ pub struct ThreatId {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct MitigatingFactor {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this mitigating factor elsewhere inthis or other OSCAL instances. The locally definedUUIDof themitigating factorcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this mitigating factor elsewhere in this or other OSCAL instances. The locally defined UUID of the mitigating factor can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this implementation statement elsewhere inthis or other OSCAL instancess. The locally definedUUIDof theimplementation statementcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this implementation statement elsewhere in this or other OSCAL instancess. The locally defined UUID of the implementation statement can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub implementation_uuid: Option<uuid::Uuid>,
     ///A human-readable description of this mitigating factor.
@@ -3445,17 +3692,17 @@ impl MitigatingFactorBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `subjects` field.
+    ///Append one entry to the `subjects` collection.
     pub fn subjects(mut self, v: impl Into<SubjectReference>) -> Self {
         self.subjects.push(v.into());
         self
@@ -3466,12 +3713,10 @@ impl MitigatingFactorBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<MitigatingFactor, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(MitigatingFactor {
             uuid,
             implementation_uuid: self.implementation_uuid,
@@ -3492,7 +3737,7 @@ impl MitigatingFactor {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct RelatedResponse {
-    ///Amachine-orientedidentifier reference to a unique risk response.
+    ///A machine-oriented identifier reference to a unique risk response.
     pub response_uuid: uuid::Uuid,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -3542,17 +3787,17 @@ impl RelatedResponseBuilder {
         self.response_uuid = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `related-tasks` field.
+    ///Append one entry to the `related-tasks` collection.
     pub fn related_tasks(mut self, v: impl Into<RelatedTask>) -> Self {
         self.related_tasks.push(v.into());
         self
@@ -3570,7 +3815,7 @@ impl RelatedResponseBuilder {
     pub fn build(self) -> ::core::result::Result<RelatedResponse, BuildError> {
         let response_uuid = self
             .response_uuid
-            .ok_or_else(|| BuildError::MissingField("required field `response-uuid` not set"))?;
+            .ok_or(BuildError::MissingField("response-uuid"))?;
         Ok(RelatedResponse {
             response_uuid,
             props: self.props,
@@ -3590,7 +3835,7 @@ impl RelatedResponse {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Entry {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this risk log entry elsewhere inthis or other OSCAL instances. The locally definedUUIDof therisk log entrycan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this risk log entry elsewhere in this or other OSCAL instances. The locally defined UUID of the risk log entry can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///The title for this risk log entry.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -3617,7 +3862,7 @@ pub struct Entry {
     pub status_change: Option<String>,
     ///Identifies an individual risk response that this log entry is for.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub related_response: Vec<RelatedResponse>,
+    pub related_responses: Vec<RelatedResponse>,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remarks: Option<crate::primitives::MarkupMultiline>,
@@ -3637,7 +3882,7 @@ pub struct EntryBuilder {
     links: Vec<Link>,
     logged_by: Vec<LoggedBy>,
     status_change: Option<String>,
-    related_response: Vec<RelatedResponse>,
+    related_responses: Vec<RelatedResponse>,
     remarks: Option<crate::primitives::MarkupMultiline>,
 }
 impl EntryBuilder {
@@ -3653,7 +3898,7 @@ impl EntryBuilder {
             links: Vec::new(),
             logged_by: Vec::new(),
             status_change: None,
-            related_response: Vec::new(),
+            related_responses: Vec::new(),
             remarks: None,
         }
     }
@@ -3689,17 +3934,17 @@ impl EntryBuilder {
         self.end = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `logged-by` field.
+    ///Append one entry to the `logged-by` collection.
     pub fn logged_by(mut self, v: impl Into<LoggedBy>) -> Self {
         self.logged_by.push(v.into());
         self
@@ -3709,9 +3954,9 @@ impl EntryBuilder {
         self.status_change = Some(v.into());
         self
     }
-    ///Set the `related-response` field.
-    pub fn related_response(mut self, v: impl Into<RelatedResponse>) -> Self {
-        self.related_response.push(v.into());
+    ///Append one entry to the `related-responses` collection.
+    pub fn related_responses(mut self, v: impl Into<RelatedResponse>) -> Self {
+        self.related_responses.push(v.into());
         self
     }
     ///Set the `remarks` field.
@@ -3725,12 +3970,8 @@ impl EntryBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Entry, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let start = self
-            .start
-            .ok_or_else(|| BuildError::MissingField("required field `start` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let start = self.start.ok_or(BuildError::MissingField("start"))?;
         Ok(Entry {
             uuid,
             title: self.title,
@@ -3741,7 +3982,7 @@ impl EntryBuilder {
             links: self.links,
             logged_by: self.logged_by,
             status_change: self.status_change,
-            related_response: self.related_response,
+            related_responses: self.related_responses,
             remarks: self.remarks,
         })
     }
@@ -3758,7 +3999,7 @@ impl Entry {
 pub struct RiskLog {
     ///Identifies an individual risk response that occurred as part of managing an identified risk.
     #[serde(default)]
-    pub entry: Vec<Entry>,
+    pub entries: Vec<Entry>,
 }
 /**Builder for [`RiskLog`].
 
@@ -3766,12 +4007,14 @@ Construct via [`RiskLog::builder()`], chain setters, then call [`RiskLogBuilder:
 #[must_use]
 #[derive(Debug)]
 pub struct RiskLogBuilder {
-    entry: Vec<Entry>,
+    entries: Vec<Entry>,
 }
 impl RiskLogBuilder {
     /// Create an empty builder with all fields unset.
     pub fn new() -> Self {
-        Self { entry: Vec::new() }
+        Self {
+            entries: Vec::new(),
+        }
     }
 }
 impl Default for RiskLogBuilder {
@@ -3780,9 +4023,9 @@ impl Default for RiskLogBuilder {
     }
 }
 impl RiskLogBuilder {
-    ///Set the `entry` field.
-    pub fn entry(mut self, v: impl Into<Entry>) -> Self {
-        self.entry.push(v.into());
+    ///Append one entry to the `entries` collection.
+    pub fn entries(mut self, v: impl Into<Entry>) -> Self {
+        self.entries.push(v.into());
         self
     }
     ///Consume the builder and return a fully constructed [`RiskLog`].
@@ -3791,7 +4034,9 @@ impl RiskLogBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<RiskLog, BuildError> {
-        Ok(RiskLog { entry: self.entry })
+        Ok(RiskLog {
+            entries: self.entries,
+        })
     }
 }
 impl RiskLog {
@@ -3804,7 +4049,7 @@ impl RiskLog {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Risk {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this risk elsewhere inthis or other OSCAL instances. The locally definedUUIDof theriskcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this risk elsewhere in this or other OSCAL instances. The locally defined UUID of the risk can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///The title for this risk.
     pub title: crate::primitives::MarkupLine,
@@ -3831,7 +4076,7 @@ pub struct Risk {
     pub characterizations: Vec<Characterization>,
     ///Describes an existing mitigating factor that may affect the overall determination of the risk, with an optional link to an implementation statement in the SSP.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub mitigating_factor: Vec<MitigatingFactor>,
+    pub mitigating_factors: Vec<MitigatingFactor>,
     ///The date/time by which the risk must be resolved.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deadline: Option<chrono::DateTime<chrono::Utc>>,
@@ -3861,7 +4106,7 @@ pub struct RiskBuilder {
     origins: Vec<Origin>,
     threat_ids: Vec<ThreatId>,
     characterizations: Vec<Characterization>,
-    mitigating_factor: Vec<MitigatingFactor>,
+    mitigating_factors: Vec<MitigatingFactor>,
     deadline: Option<chrono::DateTime<chrono::Utc>>,
     remediations: Vec<Response>,
     risk_log: Option<RiskLog>,
@@ -3881,7 +4126,7 @@ impl RiskBuilder {
             origins: Vec::new(),
             threat_ids: Vec::new(),
             characterizations: Vec::new(),
-            mitigating_factor: Vec::new(),
+            mitigating_factors: Vec::new(),
             deadline: None,
             remediations: Vec::new(),
             risk_log: None,
@@ -3915,12 +4160,12 @@ impl RiskBuilder {
         self.statement = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -3930,24 +4175,24 @@ impl RiskBuilder {
         self.status = Some(v.into());
         self
     }
-    ///Set the `origins` field.
+    ///Append one entry to the `origins` collection.
     pub fn origins(mut self, v: impl Into<Origin>) -> Self {
         self.origins.push(v.into());
         self
     }
-    ///Set the `threat-ids` field.
+    ///Append one entry to the `threat-ids` collection.
     pub fn threat_ids(mut self, v: impl Into<ThreatId>) -> Self {
         self.threat_ids.push(v.into());
         self
     }
-    ///Set the `characterizations` field.
+    ///Append one entry to the `characterizations` collection.
     pub fn characterizations(mut self, v: impl Into<Characterization>) -> Self {
         self.characterizations.push(v.into());
         self
     }
-    ///Set the `mitigating-factor` field.
-    pub fn mitigating_factor(mut self, v: impl Into<MitigatingFactor>) -> Self {
-        self.mitigating_factor.push(v.into());
+    ///Append one entry to the `mitigating-factors` collection.
+    pub fn mitigating_factors(mut self, v: impl Into<MitigatingFactor>) -> Self {
+        self.mitigating_factors.push(v.into());
         self
     }
     ///Set the `deadline` field.
@@ -3955,7 +4200,7 @@ impl RiskBuilder {
         self.deadline = Some(v.into());
         self
     }
-    ///Set the `remediations` field.
+    ///Append one entry to the `remediations` collection.
     pub fn remediations(mut self, v: impl Into<Response>) -> Self {
         self.remediations.push(v.into());
         self
@@ -3965,7 +4210,7 @@ impl RiskBuilder {
         self.risk_log = Some(v.into());
         self
     }
-    ///Set the `related-observations` field.
+    ///Append one entry to the `related-observations` collection.
     pub fn related_observations(mut self, v: impl Into<RelatedObservation>) -> Self {
         self.related_observations.push(v.into());
         self
@@ -3976,21 +4221,15 @@ impl RiskBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Risk, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let title = self
-            .title
-            .ok_or_else(|| BuildError::MissingField("required field `title` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let title = self.title.ok_or(BuildError::MissingField("title"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         let statement = self
             .statement
-            .ok_or_else(|| BuildError::MissingField("required field `statement` not set"))?;
-        let status = self
-            .status
-            .ok_or_else(|| BuildError::MissingField("required field `status` not set"))?;
+            .ok_or(BuildError::MissingField("statement"))?;
+        let status = self.status.ok_or(BuildError::MissingField("status"))?;
         Ok(Risk {
             uuid,
             title,
@@ -4002,7 +4241,7 @@ impl RiskBuilder {
             origins: self.origins,
             threat_ids: self.threat_ids,
             characterizations: self.characterizations,
-            mitigating_factor: self.mitigating_factor,
+            mitigating_factors: self.mitigating_factors,
             deadline: self.deadline,
             remediations: self.remediations,
             risk_log: self.risk_log,
@@ -4020,7 +4259,7 @@ impl Risk {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct LoggedBy {
-    ///Amachine-orientedidentifier reference to the party who is making the log entry.
+    ///A machine-oriented identifier reference to the party who is making the log entry.
     pub party_uuid: uuid::Uuid,
     ///A point to the role-id of the role in which the party is making the log entry.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -4078,7 +4317,7 @@ impl LoggedByBuilder {
     pub fn build(self) -> ::core::result::Result<LoggedBy, BuildError> {
         let party_uuid = self
             .party_uuid
-            .ok_or_else(|| BuildError::MissingField("required field `party-uuid` not set"))?;
+            .ok_or(BuildError::MissingField("party-uuid"))?;
         Ok(LoggedBy {
             party_uuid,
             role_id: self.role_id,
@@ -4091,13 +4330,6 @@ impl LoggedBy {
     pub fn builder() -> LoggedByBuilder {
         LoggedByBuilder::new()
     }
-}
-///Describes the status of the associated risk.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub struct RiskStatus {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<String>,
 }
 ///An individual characteristic that is part of a larger set produced by the same actor.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -4166,12 +4398,12 @@ impl FacetBuilder {
         self.value = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -4187,15 +4419,9 @@ impl FacetBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Facet, BuildError> {
-        let name = self
-            .name
-            .ok_or_else(|| BuildError::MissingField("required field `name` not set"))?;
-        let system = self
-            .system
-            .ok_or_else(|| BuildError::MissingField("required field `system` not set"))?;
-        let value = self
-            .value
-            .ok_or_else(|| BuildError::MissingField("required field `value` not set"))?;
+        let name = self.name.ok_or(BuildError::MissingField("name"))?;
+        let system = self.system.ok_or(BuildError::MissingField("system"))?;
+        let value = self.value.ok_or(BuildError::MissingField("value"))?;
         Ok(Facet {
             name,
             system,
@@ -4226,7 +4452,7 @@ pub struct Characterization {
     pub origin: Origin,
     ///An individual characteristic that is part of a larger set produced by the same actor.
     #[serde(default)]
-    pub facet: Vec<Facet>,
+    pub facets: Vec<Facet>,
 }
 /**Builder for [`Characterization`].
 
@@ -4237,7 +4463,7 @@ pub struct CharacterizationBuilder {
     props: Vec<Property>,
     links: Vec<Link>,
     origin: Option<Origin>,
-    facet: Vec<Facet>,
+    facets: Vec<Facet>,
 }
 impl CharacterizationBuilder {
     /// Create an empty builder with all fields unset.
@@ -4246,7 +4472,7 @@ impl CharacterizationBuilder {
             props: Vec::new(),
             links: Vec::new(),
             origin: None,
-            facet: Vec::new(),
+            facets: Vec::new(),
         }
     }
 }
@@ -4256,12 +4482,12 @@ impl Default for CharacterizationBuilder {
     }
 }
 impl CharacterizationBuilder {
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -4271,9 +4497,9 @@ impl CharacterizationBuilder {
         self.origin = Some(v.into());
         self
     }
-    ///Set the `facet` field.
-    pub fn facet(mut self, v: impl Into<Facet>) -> Self {
-        self.facet.push(v.into());
+    ///Append one entry to the `facets` collection.
+    pub fn facets(mut self, v: impl Into<Facet>) -> Self {
+        self.facets.push(v.into());
         self
     }
     ///Consume the builder and return a fully constructed [`Characterization`].
@@ -4282,14 +4508,12 @@ impl CharacterizationBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Characterization, BuildError> {
-        let origin = self
-            .origin
-            .ok_or_else(|| BuildError::MissingField("required field `origin` not set"))?;
+        let origin = self.origin.ok_or(BuildError::MissingField("origin"))?;
         Ok(Characterization {
             props: self.props,
             links: self.links,
             origin,
-            facet: self.facet,
+            facets: self.facets,
         })
     }
 }
@@ -4303,7 +4527,7 @@ impl Characterization {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct RequiredAsset {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this required asset elsewhere inthis or other OSCAL instances. The locally definedUUIDof theassetcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this required asset elsewhere in this or other OSCAL instances. The locally defined UUID of the asset can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -4362,7 +4586,7 @@ impl RequiredAssetBuilder {
         self.uuid = Some(v.into());
         self
     }
-    ///Set the `subjects` field.
+    ///Append one entry to the `subjects` collection.
     pub fn subjects(mut self, v: impl Into<SubjectReference>) -> Self {
         self.subjects.push(v.into());
         self
@@ -4377,12 +4601,12 @@ impl RequiredAssetBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -4398,12 +4622,10 @@ impl RequiredAssetBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<RequiredAsset, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(RequiredAsset {
             uuid,
             subjects: self.subjects,
@@ -4425,7 +4647,7 @@ impl RequiredAsset {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Response {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this remediation elsewhere inthis or other OSCAL instances. The locally definedUUIDof therisk responsecan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this remediation elsewhere in this or other OSCAL instances. The locally defined UUID of the risk response can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///Identifies whether this is a recommendation, such as from an assessor or tool, or an actual plan accepted by the system owner.
     pub lifecycle: String,
@@ -4444,7 +4666,7 @@ pub struct Response {
     pub origins: Vec<Origin>,
     ///Identifies an asset required to achieve remediation.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub required_asset: Vec<RequiredAsset>,
+    pub required_assets: Vec<RequiredAsset>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tasks: Vec<Task>,
@@ -4465,7 +4687,7 @@ pub struct ResponseBuilder {
     props: Vec<Property>,
     links: Vec<Link>,
     origins: Vec<Origin>,
-    required_asset: Vec<RequiredAsset>,
+    required_assets: Vec<RequiredAsset>,
     tasks: Vec<Task>,
     remarks: Option<crate::primitives::MarkupMultiline>,
 }
@@ -4480,7 +4702,7 @@ impl ResponseBuilder {
             props: Vec::new(),
             links: Vec::new(),
             origins: Vec::new(),
-            required_asset: Vec::new(),
+            required_assets: Vec::new(),
             tasks: Vec::new(),
             remarks: None,
         }
@@ -4512,27 +4734,27 @@ impl ResponseBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `origins` field.
+    ///Append one entry to the `origins` collection.
     pub fn origins(mut self, v: impl Into<Origin>) -> Self {
         self.origins.push(v.into());
         self
     }
-    ///Set the `required-asset` field.
-    pub fn required_asset(mut self, v: impl Into<RequiredAsset>) -> Self {
-        self.required_asset.push(v.into());
+    ///Append one entry to the `required-assets` collection.
+    pub fn required_assets(mut self, v: impl Into<RequiredAsset>) -> Self {
+        self.required_assets.push(v.into());
         self
     }
-    ///Set the `tasks` field.
+    ///Append one entry to the `tasks` collection.
     pub fn tasks(mut self, v: impl Into<Task>) -> Self {
         self.tasks.push(v.into());
         self
@@ -4548,18 +4770,14 @@ impl ResponseBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Response, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         let lifecycle = self
             .lifecycle
-            .ok_or_else(|| BuildError::MissingField("required field `lifecycle` not set"))?;
-        let title = self
-            .title
-            .ok_or_else(|| BuildError::MissingField("required field `title` not set"))?;
+            .ok_or(BuildError::MissingField("lifecycle"))?;
+        let title = self.title.ok_or(BuildError::MissingField("title"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(Response {
             uuid,
             lifecycle,
@@ -4568,7 +4786,7 @@ impl ResponseBuilder {
             props: self.props,
             links: self.links,
             origins: self.origins,
-            required_asset: self.required_asset,
+            required_assets: self.required_assets,
             tasks: self.tasks,
             remarks: self.remarks,
         })
@@ -4584,7 +4802,7 @@ impl Response {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct AssessmentPart {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this part elsewhere inthis or other OSCAL instances. The locally definedUUIDof thepartcan be used to reference the data item locally or globally (e.g., in an ported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this part elsewhere in this or other OSCAL instances. The locally defined UUID of the part can be used to reference the data item locally or globally (e.g., in an ported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub uuid: Option<uuid::Uuid>,
     ///A textual label that uniquely identifies the part's semantic type.
@@ -4592,7 +4810,7 @@ pub struct AssessmentPart {
     ///A namespace qualifying the part's name. This allows different organizations to associate distinct semantics with the same name.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ns: Option<url::Url>,
-    ///A textual label that provides a sub-type or characterization of the part'sname. This can be used to further distinguish or discriminate between the semantics of multiple parts of the same control with the samenameandns.
+    ///A textual label that provides a sub-type or characterization of the part's name. This can be used to further distinguish or discriminate between the semantics of multiple parts of the same control with the same name and ns.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub class: Option<String>,
     ///A name given to the part, which may be used by a tool for display and navigation.
@@ -4674,7 +4892,7 @@ impl AssessmentPartBuilder {
         self.title = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
@@ -4684,12 +4902,12 @@ impl AssessmentPartBuilder {
         self.prose = Some(v.into());
         self
     }
-    ///Set the `parts` field.
+    ///Append one entry to the `parts` collection.
     pub fn parts(mut self, v: impl Into<AssessmentPart>) -> Self {
         self.parts.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -4700,9 +4918,7 @@ impl AssessmentPartBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<AssessmentPart, BuildError> {
-        let name = self
-            .name
-            .ok_or_else(|| BuildError::MissingField("required field `name` not set"))?;
+        let name = self.name.ok_or(BuildError::MissingField("name"))?;
         Ok(AssessmentPart {
             uuid: self.uuid,
             name,
@@ -4729,12 +4945,12 @@ pub struct Part {
     ///A unique identifier for the part.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub id: Option<String>,
-    ///A textual label that uniquely identifies the part's semantic type, which exists in a value space qualified by thens.
+    ///A textual label that uniquely identifies the part's semantic type, which exists in a value space qualified by the ns.
     pub name: String,
-    ///An optional namespace qualifying the part'sname. This allows different organizations to associate distinct semantics with the same name.
+    ///An optional namespace qualifying the part's name. This allows different organizations to associate distinct semantics with the same name.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ns: Option<url::Url>,
-    ///An optional textual providing a sub-type or characterization of the part'sname, or a category to which the part belongs.
+    ///An optional textual providing a sub-type or characterization of the part's name, or a category to which the part belongs.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub class: Option<String>,
     ///An optional name given to the part, which may be used by a tool for display and navigation.
@@ -4816,7 +5032,7 @@ impl PartBuilder {
         self.title = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
@@ -4826,12 +5042,12 @@ impl PartBuilder {
         self.prose = Some(v.into());
         self
     }
-    ///Set the `parts` field.
+    ///Append one entry to the `parts` collection.
     pub fn parts(mut self, v: impl Into<Part>) -> Self {
         self.parts.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -4842,9 +5058,7 @@ impl PartBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Part, BuildError> {
-        let name = self
-            .name
-            .ok_or_else(|| BuildError::MissingField("required field `name` not set"))?;
+        let name = self.name.ok_or(BuildError::MissingField("name"))?;
         Ok(Part {
             id: self.id,
             name,
@@ -4864,12 +5078,6 @@ impl Part {
         PartBuilder::new()
     }
 }
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum ParameterChoice1 {
-    ParameterValue(Vec<String>),
-    ParameterSelection(Option<ParameterSelection>),
-}
 ///Parameters provide a mechanism for the dynamic assignment of value(s) in a control.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -4879,7 +5087,7 @@ pub struct Parameter {
     ///A textual label that provides a characterization of the type, purpose, use or scope of the parameter.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub class: Option<String>,
-    ///(deprecated)Another parameter invoking this one. This construct has been deprecated and should not be used.
+    ///(deprecated) Another parameter invoking this one. This construct has been deprecated and should not be used.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub depends_on: Option<String>,
     ///
@@ -4888,7 +5096,7 @@ pub struct Parameter {
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub links: Vec<Link>,
-    ///A short, placeholder name for the parameter, which can be used as a substitute for avalueif no value is assigned.
+    ///A short, placeholder name for the parameter, which can be used as a substitute for a value if no value is assigned.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<crate::primitives::MarkupLine>,
     ///Describes the purpose and use of a parameter.
@@ -4900,8 +5108,12 @@ pub struct Parameter {
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub guidelines: Vec<ParameterGuideline>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub values: Vec<String>,
+    ///
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub parameter_choice1: Option<ParameterChoice1>,
+    pub select: Option<ParameterSelection>,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remarks: Option<crate::primitives::MarkupMultiline>,
@@ -4921,7 +5133,8 @@ pub struct ParameterBuilder {
     usage: Option<crate::primitives::MarkupMultiline>,
     constraints: Vec<ParameterConstraint>,
     guidelines: Vec<ParameterGuideline>,
-    parameter_choice1: Option<ParameterChoice1>,
+    values: Vec<String>,
+    select: Option<ParameterSelection>,
     remarks: Option<crate::primitives::MarkupMultiline>,
 }
 impl ParameterBuilder {
@@ -4937,7 +5150,8 @@ impl ParameterBuilder {
             usage: None,
             constraints: Vec::new(),
             guidelines: Vec::new(),
-            parameter_choice1: None,
+            values: Vec::new(),
+            select: None,
             remarks: None,
         }
     }
@@ -4963,12 +5177,12 @@ impl ParameterBuilder {
         self.depends_on = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -4983,19 +5197,24 @@ impl ParameterBuilder {
         self.usage = Some(v.into());
         self
     }
-    ///Set the `constraints` field.
+    ///Append one entry to the `constraints` collection.
     pub fn constraints(mut self, v: impl Into<ParameterConstraint>) -> Self {
         self.constraints.push(v.into());
         self
     }
-    ///Set the `guidelines` field.
+    ///Append one entry to the `guidelines` collection.
     pub fn guidelines(mut self, v: impl Into<ParameterGuideline>) -> Self {
         self.guidelines.push(v.into());
         self
     }
-    ///Set the `parameter_choice1` field.
-    pub fn parameter_choice1(mut self, v: impl Into<ParameterChoice1>) -> Self {
-        self.parameter_choice1 = Some(v.into());
+    ///Append one entry to the `values` collection.
+    pub fn values(mut self, v: impl Into<String>) -> Self {
+        self.values.push(v.into());
+        self
+    }
+    ///Set the `select` field.
+    pub fn select(mut self, v: impl Into<ParameterSelection>) -> Self {
+        self.select = Some(v.into());
         self
     }
     ///Set the `remarks` field.
@@ -5009,9 +5228,7 @@ impl ParameterBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Parameter, BuildError> {
-        let id = self
-            .id
-            .ok_or_else(|| BuildError::MissingField("required field `id` not set"))?;
+        let id = self.id.ok_or(BuildError::MissingField("id"))?;
         Ok(Parameter {
             id,
             class: self.class,
@@ -5022,7 +5239,8 @@ impl ParameterBuilder {
             usage: self.usage,
             constraints: self.constraints,
             guidelines: self.guidelines,
-            parameter_choice1: self.parameter_choice1,
+            values: self.values,
+            select: self.select,
             remarks: self.remarks,
         })
     }
@@ -5085,7 +5303,7 @@ impl TestBuilder {
     pub fn build(self) -> ::core::result::Result<Test, BuildError> {
         let expression = self
             .expression
-            .ok_or_else(|| BuildError::MissingField("required field `expression` not set"))?;
+            .ok_or(BuildError::MissingField("expression"))?;
         Ok(Test {
             expression,
             remarks: self.remarks,
@@ -5107,7 +5325,7 @@ pub struct ParameterConstraint {
     pub description: Option<crate::primitives::MarkupMultiline>,
     ///A test expression which is expected to be evaluated by a tool.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub test: Vec<Test>,
+    pub tests: Vec<Test>,
 }
 /**Builder for [`ParameterConstraint`].
 
@@ -5116,14 +5334,14 @@ Construct via [`ParameterConstraint::builder()`], chain setters, then call [`Par
 #[derive(Debug)]
 pub struct ParameterConstraintBuilder {
     description: Option<crate::primitives::MarkupMultiline>,
-    test: Vec<Test>,
+    tests: Vec<Test>,
 }
 impl ParameterConstraintBuilder {
     /// Create an empty builder with all fields unset.
     pub fn new() -> Self {
         Self {
             description: None,
-            test: Vec::new(),
+            tests: Vec::new(),
         }
     }
 }
@@ -5138,9 +5356,9 @@ impl ParameterConstraintBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `test` field.
-    pub fn test(mut self, v: impl Into<Test>) -> Self {
-        self.test.push(v.into());
+    ///Append one entry to the `tests` collection.
+    pub fn tests(mut self, v: impl Into<Test>) -> Self {
+        self.tests.push(v.into());
         self
     }
     ///Consume the builder and return a fully constructed [`ParameterConstraint`].
@@ -5151,7 +5369,7 @@ impl ParameterConstraintBuilder {
     pub fn build(self) -> ::core::result::Result<ParameterConstraint, BuildError> {
         Ok(ParameterConstraint {
             description: self.description,
-            test: self.test,
+            tests: self.tests,
         })
     }
 }
@@ -5199,9 +5417,7 @@ impl ParameterGuidelineBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<ParameterGuideline, BuildError> {
-        let prose = self
-            .prose
-            .ok_or_else(|| BuildError::MissingField("required field `prose` not set"))?;
+        let prose = self.prose.ok_or(BuildError::MissingField("prose"))?;
         Ok(ParameterGuideline { prose })
     }
 }
@@ -5210,13 +5426,6 @@ impl ParameterGuideline {
     pub fn builder() -> ParameterGuidelineBuilder {
         ParameterGuidelineBuilder::new()
     }
-}
-///A parameter value or set of values.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub struct ParameterValue {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<String>,
 }
 ///Presenting a choice among alternatives.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -5258,7 +5467,7 @@ impl ParameterSelectionBuilder {
         self.how_many = Some(v.into());
         self
     }
-    ///Set the `choice` field.
+    ///Append one entry to the `choice` collection.
     pub fn choice(mut self, v: impl Into<crate::primitives::MarkupLine>) -> Self {
         self.choice.push(v.into());
         self
@@ -5317,13 +5526,6 @@ impl IncludeAll {
     pub fn builder() -> IncludeAllBuilder {
         IncludeAllBuilder::new()
     }
-}
-///Selecting a control by its ID given as a literal.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub struct WithId {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<String>,
 }
 ///Selecting a set of controls by matching their IDs with a wildcard pattern.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -5477,12 +5679,12 @@ impl RevisionBuilder {
         self.oscal_version = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -5498,9 +5700,7 @@ impl RevisionBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Revision, BuildError> {
-        let version = self
-            .version
-            .ok_or_else(|| BuildError::MissingField("required field `version` not set"))?;
+        let version = self.version.ok_or(BuildError::MissingField("version"))?;
         Ok(Revision {
             title: self.title,
             published: self.published,
@@ -5597,12 +5797,12 @@ impl RoleBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -5618,12 +5818,8 @@ impl RoleBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Role, BuildError> {
-        let id = self
-            .id
-            .ok_or_else(|| BuildError::MissingField("required field `id` not set"))?;
-        let title = self
-            .title
-            .ok_or_else(|| BuildError::MissingField("required field `title` not set"))?;
+        let id = self.id.ok_or(BuildError::MissingField("id"))?;
+        let title = self.title.ok_or(BuildError::MissingField("title"))?;
         Ok(Role {
             id,
             title,
@@ -5661,7 +5857,7 @@ pub struct Location {
     pub telephone_numbers: Vec<TelephoneNumber>,
     ///The uniform resource locator (URL) for a web site or other resource associated with the location.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub url: Vec<url::Url>,
+    pub urls: Vec<url::Url>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub props: Vec<Property>,
@@ -5683,7 +5879,7 @@ pub struct LocationBuilder {
     address: Option<Address>,
     email_addresses: Vec<String>,
     telephone_numbers: Vec<TelephoneNumber>,
-    url: Vec<url::Url>,
+    urls: Vec<url::Url>,
     props: Vec<Property>,
     links: Vec<Link>,
     remarks: Option<crate::primitives::MarkupMultiline>,
@@ -5697,7 +5893,7 @@ impl LocationBuilder {
             address: None,
             email_addresses: Vec::new(),
             telephone_numbers: Vec::new(),
-            url: Vec::new(),
+            urls: Vec::new(),
             props: Vec::new(),
             links: Vec::new(),
             remarks: None,
@@ -5725,27 +5921,27 @@ impl LocationBuilder {
         self.address = Some(v.into());
         self
     }
-    ///Set the `email-addresses` field.
+    ///Append one entry to the `email-addresses` collection.
     pub fn email_addresses(mut self, v: impl Into<String>) -> Self {
         self.email_addresses.push(v.into());
         self
     }
-    ///Set the `telephone-numbers` field.
+    ///Append one entry to the `telephone-numbers` collection.
     pub fn telephone_numbers(mut self, v: impl Into<TelephoneNumber>) -> Self {
         self.telephone_numbers.push(v.into());
         self
     }
-    ///Set the `url` field.
-    pub fn url(mut self, v: impl Into<url::Url>) -> Self {
-        self.url.push(v.into());
+    ///Append one entry to the `urls` collection.
+    pub fn urls(mut self, v: impl Into<url::Url>) -> Self {
+        self.urls.push(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -5761,16 +5957,14 @@ impl LocationBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Location, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         Ok(Location {
             uuid,
             title: self.title,
             address: self.address,
             email_addresses: self.email_addresses,
             telephone_numbers: self.telephone_numbers,
-            url: self.url,
+            urls: self.urls,
             props: self.props,
             links: self.links,
             remarks: self.remarks,
@@ -5792,12 +5986,6 @@ pub struct ExternalId {
     #[serde(rename = "id", skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
 }
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum PartyChoice1 {
-    Address(Vec<Address>),
-    LocationUuid(Vec<uuid::Uuid>),
-}
 ///An organization or person, which may be associated with roles or other concepts within the current or linked OSCAL document.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -5815,7 +6003,7 @@ pub struct Party {
     pub short_name: Option<String>,
     ///An identifier for a person or organization using a designated scheme. e.g. an Open Researcher and Contributor ID (ORCID).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub external_id: Vec<String>,
+    pub external_ids: Vec<ExternalId>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub props: Vec<Property>,
@@ -5828,11 +6016,15 @@ pub struct Party {
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub telephone_numbers: Vec<TelephoneNumber>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub party_choice1: Option<PartyChoice1>,
-    ///A reference to anotherpartyby UUID, typically an organization, that this subject is associated with.
+    ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub member_of_organization: Vec<uuid::Uuid>,
+    pub addresses: Vec<Address>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub location_uuids: Vec<uuid::Uuid>,
+    ///A reference to another party by UUID, typically an organization, that this subject is associated with.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub member_of_organizations: Vec<uuid::Uuid>,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remarks: Option<crate::primitives::MarkupMultiline>,
@@ -5847,13 +6039,14 @@ pub struct PartyBuilder {
     type_: Option<String>,
     name: Option<String>,
     short_name: Option<String>,
-    external_id: Vec<String>,
+    external_ids: Vec<ExternalId>,
     props: Vec<Property>,
     links: Vec<Link>,
     email_addresses: Vec<String>,
     telephone_numbers: Vec<TelephoneNumber>,
-    party_choice1: Option<PartyChoice1>,
-    member_of_organization: Vec<uuid::Uuid>,
+    addresses: Vec<Address>,
+    location_uuids: Vec<uuid::Uuid>,
+    member_of_organizations: Vec<uuid::Uuid>,
     remarks: Option<crate::primitives::MarkupMultiline>,
 }
 impl PartyBuilder {
@@ -5864,13 +6057,14 @@ impl PartyBuilder {
             type_: None,
             name: None,
             short_name: None,
-            external_id: Vec::new(),
+            external_ids: Vec::new(),
             props: Vec::new(),
             links: Vec::new(),
             email_addresses: Vec::new(),
             telephone_numbers: Vec::new(),
-            party_choice1: None,
-            member_of_organization: Vec::new(),
+            addresses: Vec::new(),
+            location_uuids: Vec::new(),
+            member_of_organizations: Vec::new(),
             remarks: None,
         }
     }
@@ -5901,39 +6095,44 @@ impl PartyBuilder {
         self.short_name = Some(v.into());
         self
     }
-    ///Set the `external-id` field.
-    pub fn external_id(mut self, v: impl Into<String>) -> Self {
-        self.external_id.push(v.into());
+    ///Append one entry to the `external-ids` collection.
+    pub fn external_ids(mut self, v: impl Into<ExternalId>) -> Self {
+        self.external_ids.push(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `email-addresses` field.
+    ///Append one entry to the `email-addresses` collection.
     pub fn email_addresses(mut self, v: impl Into<String>) -> Self {
         self.email_addresses.push(v.into());
         self
     }
-    ///Set the `telephone-numbers` field.
+    ///Append one entry to the `telephone-numbers` collection.
     pub fn telephone_numbers(mut self, v: impl Into<TelephoneNumber>) -> Self {
         self.telephone_numbers.push(v.into());
         self
     }
-    ///Set the `party_choice1` field.
-    pub fn party_choice1(mut self, v: impl Into<PartyChoice1>) -> Self {
-        self.party_choice1 = Some(v.into());
+    ///Append one entry to the `addresses` collection.
+    pub fn addresses(mut self, v: impl Into<Address>) -> Self {
+        self.addresses.push(v.into());
         self
     }
-    ///Set the `member-of-organization` field.
-    pub fn member_of_organization(mut self, v: impl Into<uuid::Uuid>) -> Self {
-        self.member_of_organization.push(v.into());
+    ///Append one entry to the `location-uuids` collection.
+    pub fn location_uuids(mut self, v: impl Into<uuid::Uuid>) -> Self {
+        self.location_uuids.push(v.into());
+        self
+    }
+    ///Append one entry to the `member-of-organizations` collection.
+    pub fn member_of_organizations(mut self, v: impl Into<uuid::Uuid>) -> Self {
+        self.member_of_organizations.push(v.into());
         self
     }
     ///Set the `remarks` field.
@@ -5947,24 +6146,21 @@ impl PartyBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Party, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let type_ = self
-            .type_
-            .ok_or_else(|| BuildError::MissingField("required field `type` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let type_ = self.type_.ok_or(BuildError::MissingField("type"))?;
         Ok(Party {
             uuid,
             type_,
             name: self.name,
             short_name: self.short_name,
-            external_id: self.external_id,
+            external_ids: self.external_ids,
             props: self.props,
             links: self.links,
             email_addresses: self.email_addresses,
             telephone_numbers: self.telephone_numbers,
-            party_choice1: self.party_choice1,
-            member_of_organization: self.member_of_organization,
+            addresses: self.addresses,
+            location_uuids: self.location_uuids,
+            member_of_organizations: self.member_of_organizations,
             remarks: self.remarks,
         })
     }
@@ -5992,7 +6188,7 @@ pub struct Metadata {
     pub oscal_version: String,
     ///An entry in a sequential list of revisions to the containing document, expected to be in reverse chronological order (i.e. latest first).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub revision: Vec<Revision>,
+    pub revisions: Vec<Revision>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub document_ids: Vec<DocumentId>,
@@ -6004,13 +6200,13 @@ pub struct Metadata {
     pub links: Vec<Link>,
     ///Defines a function, which might be assigned to a party in a specific situation.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub role: Vec<Role>,
+    pub roles: Vec<Role>,
     ///A physical point of presence, which may be associated with people, organizations, or other concepts within the current or linked OSCAL document.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub location: Vec<Location>,
+    pub locations: Vec<Location>,
     ///An organization or person, which may be associated with roles or other concepts within the current or linked OSCAL document.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub party: Vec<Party>,
+    pub parties: Vec<Party>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub responsible_parties: Vec<ResponsibleParty>,
@@ -6032,13 +6228,13 @@ pub struct MetadataBuilder {
     last_modified: Option<chrono::DateTime<chrono::Utc>>,
     version: Option<String>,
     oscal_version: Option<String>,
-    revision: Vec<Revision>,
+    revisions: Vec<Revision>,
     document_ids: Vec<DocumentId>,
     props: Vec<Property>,
     links: Vec<Link>,
-    role: Vec<Role>,
-    location: Vec<Location>,
-    party: Vec<Party>,
+    roles: Vec<Role>,
+    locations: Vec<Location>,
+    parties: Vec<Party>,
     responsible_parties: Vec<ResponsibleParty>,
     actions: Vec<Action>,
     remarks: Option<crate::primitives::MarkupMultiline>,
@@ -6052,13 +6248,13 @@ impl MetadataBuilder {
             last_modified: None,
             version: None,
             oscal_version: None,
-            revision: Vec::new(),
+            revisions: Vec::new(),
             document_ids: Vec::new(),
             props: Vec::new(),
             links: Vec::new(),
-            role: Vec::new(),
-            location: Vec::new(),
-            party: Vec::new(),
+            roles: Vec::new(),
+            locations: Vec::new(),
+            parties: Vec::new(),
             responsible_parties: Vec::new(),
             actions: Vec::new(),
             remarks: None,
@@ -6096,47 +6292,47 @@ impl MetadataBuilder {
         self.oscal_version = Some(v.into());
         self
     }
-    ///Set the `revision` field.
-    pub fn revision(mut self, v: impl Into<Revision>) -> Self {
-        self.revision.push(v.into());
+    ///Append one entry to the `revisions` collection.
+    pub fn revisions(mut self, v: impl Into<Revision>) -> Self {
+        self.revisions.push(v.into());
         self
     }
-    ///Set the `document-ids` field.
+    ///Append one entry to the `document-ids` collection.
     pub fn document_ids(mut self, v: impl Into<DocumentId>) -> Self {
         self.document_ids.push(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `role` field.
-    pub fn role(mut self, v: impl Into<Role>) -> Self {
-        self.role.push(v.into());
+    ///Append one entry to the `roles` collection.
+    pub fn roles(mut self, v: impl Into<Role>) -> Self {
+        self.roles.push(v.into());
         self
     }
-    ///Set the `location` field.
-    pub fn location(mut self, v: impl Into<Location>) -> Self {
-        self.location.push(v.into());
+    ///Append one entry to the `locations` collection.
+    pub fn locations(mut self, v: impl Into<Location>) -> Self {
+        self.locations.push(v.into());
         self
     }
-    ///Set the `party` field.
-    pub fn party(mut self, v: impl Into<Party>) -> Self {
-        self.party.push(v.into());
+    ///Append one entry to the `parties` collection.
+    pub fn parties(mut self, v: impl Into<Party>) -> Self {
+        self.parties.push(v.into());
         self
     }
-    ///Set the `responsible-parties` field.
+    ///Append one entry to the `responsible-parties` collection.
     pub fn responsible_parties(mut self, v: impl Into<ResponsibleParty>) -> Self {
         self.responsible_parties.push(v.into());
         self
     }
-    ///Set the `actions` field.
+    ///Append one entry to the `actions` collection.
     pub fn actions(mut self, v: impl Into<Action>) -> Self {
         self.actions.push(v.into());
         self
@@ -6152,31 +6348,27 @@ impl MetadataBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Metadata, BuildError> {
-        let title = self
-            .title
-            .ok_or_else(|| BuildError::MissingField("required field `title` not set"))?;
+        let title = self.title.ok_or(BuildError::MissingField("title"))?;
         let last_modified = self
             .last_modified
-            .ok_or_else(|| BuildError::MissingField("required field `last-modified` not set"))?;
-        let version = self
-            .version
-            .ok_or_else(|| BuildError::MissingField("required field `version` not set"))?;
+            .ok_or(BuildError::MissingField("last-modified"))?;
+        let version = self.version.ok_or(BuildError::MissingField("version"))?;
         let oscal_version = self
             .oscal_version
-            .ok_or_else(|| BuildError::MissingField("required field `oscal-version` not set"))?;
+            .ok_or(BuildError::MissingField("oscal-version"))?;
         Ok(Metadata {
             title,
             published: self.published,
             last_modified,
             version,
             oscal_version,
-            revision: self.revision,
+            revisions: self.revisions,
             document_ids: self.document_ids,
             props: self.props,
             links: self.links,
-            role: self.role,
-            location: self.location,
-            party: self.party,
+            roles: self.roles,
+            locations: self.locations,
+            parties: self.parties,
             responsible_parties: self.responsible_parties,
             actions: self.actions,
             remarks: self.remarks,
@@ -6188,27 +6380,6 @@ impl Metadata {
     pub fn builder() -> MetadataBuilder {
         MetadataBuilder::new()
     }
-}
-///Reference to a location by UUID.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub struct LocationUuid {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<uuid::Uuid>,
-}
-///Reference to a party by UUID.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub struct PartyUuid {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<uuid::Uuid>,
-}
-///Reference to a role by UUID.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub struct RoleId {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<String>,
 }
 ///An optional citation consisting of end note text using structured markup.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -6254,12 +6425,12 @@ impl CitationBuilder {
         self.text = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -6270,9 +6441,7 @@ impl CitationBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Citation, BuildError> {
-        let text = self
-            .text
-            .ok_or_else(|| BuildError::MissingField("required field `text` not set"))?;
+        let text = self.text.ok_or(BuildError::MissingField("text"))?;
         Ok(Citation {
             text,
             props: self.props,
@@ -6335,7 +6504,7 @@ impl RlinkBuilder {
         self.media_type = Some(v.into());
         self
     }
-    ///Set the `hashes` field.
+    ///Append one entry to the `hashes` collection.
     pub fn hashes(mut self, v: impl Into<OscalHash>) -> Self {
         self.hashes.push(v.into());
         self
@@ -6346,9 +6515,7 @@ impl RlinkBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Rlink, BuildError> {
-        let href = self
-            .href
-            .ok_or_else(|| BuildError::MissingField("required field `href` not set"))?;
+        let href = self.href.ok_or(BuildError::MissingField("href"))?;
         Ok(Rlink {
             href,
             media_type: self.media_type,
@@ -6362,11 +6529,11 @@ impl Rlink {
         RlinkBuilder::new()
     }
 }
-///A resource encoded using the Base64 alphabet defined byRFC 2045.
+///A resource encoded using the Base64 alphabet defined by RFC 2045.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Base64 {
-    ///Name of the file before it was encoded as Base64 to be embedded in aresource. This is the name that will be assigned to the file when the file is decoded.
+    ///Name of the file before it was encoded as Base64 to be embedded in a resource. This is the name that will be assigned to the file when the file is decoded.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub filename: Option<String>,
     ///
@@ -6398,10 +6565,10 @@ pub struct Resource {
     pub citation: Option<Citation>,
     ///A URL-based pointer to an external resource with an optional hash for verification and change detection.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub rlink: Vec<Rlink>,
-    ///A resource encoded using the Base64 alphabet defined byRFC 2045.
+    pub rlinks: Vec<Rlink>,
+    ///A resource encoded using the Base64 alphabet defined by RFC 2045.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub base64: Option<String>,
+    pub base64: Option<Base64>,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remarks: Option<crate::primitives::MarkupMultiline>,
@@ -6418,8 +6585,8 @@ pub struct ResourceBuilder {
     props: Vec<Property>,
     document_ids: Vec<DocumentId>,
     citation: Option<Citation>,
-    rlink: Vec<Rlink>,
-    base64: Option<String>,
+    rlinks: Vec<Rlink>,
+    base64: Option<Base64>,
     remarks: Option<crate::primitives::MarkupMultiline>,
 }
 impl ResourceBuilder {
@@ -6432,7 +6599,7 @@ impl ResourceBuilder {
             props: Vec::new(),
             document_ids: Vec::new(),
             citation: None,
-            rlink: Vec::new(),
+            rlinks: Vec::new(),
             base64: None,
             remarks: None,
         }
@@ -6459,12 +6626,12 @@ impl ResourceBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `document-ids` field.
+    ///Append one entry to the `document-ids` collection.
     pub fn document_ids(mut self, v: impl Into<DocumentId>) -> Self {
         self.document_ids.push(v.into());
         self
@@ -6474,13 +6641,13 @@ impl ResourceBuilder {
         self.citation = Some(v.into());
         self
     }
-    ///Set the `rlink` field.
-    pub fn rlink(mut self, v: impl Into<Rlink>) -> Self {
-        self.rlink.push(v.into());
+    ///Append one entry to the `rlinks` collection.
+    pub fn rlinks(mut self, v: impl Into<Rlink>) -> Self {
+        self.rlinks.push(v.into());
         self
     }
     ///Set the `base64` field.
-    pub fn base64(mut self, v: impl Into<String>) -> Self {
+    pub fn base64(mut self, v: impl Into<Base64>) -> Self {
         self.base64 = Some(v.into());
         self
     }
@@ -6495,9 +6662,7 @@ impl ResourceBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Resource, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         Ok(Resource {
             uuid,
             title: self.title,
@@ -6505,7 +6670,7 @@ impl ResourceBuilder {
             props: self.props,
             document_ids: self.document_ids,
             citation: self.citation,
-            rlink: self.rlink,
+            rlinks: self.rlinks,
             base64: self.base64,
             remarks: self.remarks,
         })
@@ -6523,7 +6688,7 @@ impl Resource {
 pub struct BackMatter {
     ///A resource associated with content in the containing document instance. A resource may be directly included in the document using base64 encoding or may point to one or more equivalent internet resources.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub resource: Vec<Resource>,
+    pub resources: Vec<Resource>,
 }
 /**Builder for [`BackMatter`].
 
@@ -6531,13 +6696,13 @@ Construct via [`BackMatter::builder()`], chain setters, then call [`BackMatterBu
 #[must_use]
 #[derive(Debug)]
 pub struct BackMatterBuilder {
-    resource: Vec<Resource>,
+    resources: Vec<Resource>,
 }
 impl BackMatterBuilder {
     /// Create an empty builder with all fields unset.
     pub fn new() -> Self {
         Self {
-            resource: Vec::new(),
+            resources: Vec::new(),
         }
     }
 }
@@ -6547,9 +6712,9 @@ impl Default for BackMatterBuilder {
     }
 }
 impl BackMatterBuilder {
-    ///Set the `resource` field.
-    pub fn resource(mut self, v: impl Into<Resource>) -> Self {
-        self.resource.push(v.into());
+    ///Append one entry to the `resources` collection.
+    pub fn resources(mut self, v: impl Into<Resource>) -> Self {
+        self.resources.push(v.into());
         self
     }
     ///Consume the builder and return a fully constructed [`BackMatter`].
@@ -6559,7 +6724,7 @@ impl BackMatterBuilder {
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<BackMatter, BuildError> {
         Ok(BackMatter {
-            resource: self.resource,
+            resources: self.resources,
         })
     }
 }
@@ -6583,7 +6748,7 @@ pub struct Property {
     pub ns: Option<url::Url>,
     ///Indicates the value of the attribute, characteristic, or quality.
     pub value: String,
-    ///A textual label that provides a sub-type or characterization of the property'sname.
+    ///A textual label that provides a sub-type or characterization of the property's name.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub class: Option<String>,
     ///An identifier for relating distinct sets of properties.
@@ -6668,12 +6833,8 @@ impl PropertyBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Property, BuildError> {
-        let name = self
-            .name
-            .ok_or_else(|| BuildError::MissingField("required field `name` not set"))?;
-        let value = self
-            .value
-            .ok_or_else(|| BuildError::MissingField("required field `value` not set"))?;
+        let name = self.name.ok_or(BuildError::MissingField("name"))?;
+        let value = self.value.ok_or(BuildError::MissingField("value"))?;
         Ok(Property {
             name,
             uuid: self.uuid,
@@ -6700,7 +6861,10 @@ pub struct Link {
     ///Describes the type of relationship provided by the link's hypertext reference. This can be an indicator of the link's purpose.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rel: Option<String>,
-    ///In case where thehrefpoints to aback-matter/resource, this value will indicate the URIfragmentto append to anyrlinkassociated with the resource. This value MUST beURI encoded.
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub media_type: Option<String>,
+    ///In case where the href points to a back-matter/resource, this value will indicate the URI fragment to append to any rlink associated with the resource. This value MUST be URI encoded.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub resource_fragment: Option<String>,
     ///A textual label to associate with the link, which may be used for presentation in a tool.
@@ -6715,6 +6879,7 @@ Construct via [`Link::builder()`], chain setters, then call [`LinkBuilder::build
 pub struct LinkBuilder {
     href: Option<crate::primitives::UriReference>,
     rel: Option<String>,
+    media_type: Option<String>,
     resource_fragment: Option<String>,
     text: Option<crate::primitives::MarkupLine>,
 }
@@ -6724,6 +6889,7 @@ impl LinkBuilder {
         Self {
             href: None,
             rel: None,
+            media_type: None,
             resource_fragment: None,
             text: None,
         }
@@ -6745,6 +6911,11 @@ impl LinkBuilder {
         self.rel = Some(v.into());
         self
     }
+    ///Set the `media-type` field.
+    pub fn media_type(mut self, v: impl Into<String>) -> Self {
+        self.media_type = Some(v.into());
+        self
+    }
     ///Set the `resource-fragment` field.
     pub fn resource_fragment(mut self, v: impl Into<String>) -> Self {
         self.resource_fragment = Some(v.into());
@@ -6761,12 +6932,11 @@ impl LinkBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Link, BuildError> {
-        let href = self
-            .href
-            .ok_or_else(|| BuildError::MissingField("required field `href` not set"))?;
+        let href = self.href.ok_or(BuildError::MissingField("href"))?;
         Ok(Link {
             href,
             rel: self.rel,
+            media_type: self.media_type,
             resource_fragment: self.resource_fragment,
             text: self.text,
         })
@@ -6782,7 +6952,7 @@ impl Link {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct ResponsibleParty {
-    ///A reference to aroleperformed by aparty.
+    ///A reference to a role performed by a party.
     pub role_id: String,
     ///
     #[serde(default)]
@@ -6832,17 +7002,17 @@ impl ResponsiblePartyBuilder {
         self.role_id = Some(v.into());
         self
     }
-    ///Set the `party-uuids` field.
+    ///Append one entry to the `party-uuids` collection.
     pub fn party_uuids(mut self, v: impl Into<uuid::Uuid>) -> Self {
         self.party_uuids.push(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -6858,9 +7028,7 @@ impl ResponsiblePartyBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<ResponsibleParty, BuildError> {
-        let role_id = self
-            .role_id
-            .ok_or_else(|| BuildError::MissingField("required field `role-id` not set"))?;
+        let role_id = self.role_id.ok_or(BuildError::MissingField("role-id"))?;
         Ok(ResponsibleParty {
             role_id,
             party_uuids: self.party_uuids,
@@ -6959,17 +7127,17 @@ impl ActionBuilder {
         self.system = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `responsible-parties` field.
+    ///Append one entry to the `responsible-parties` collection.
     pub fn responsible_parties(mut self, v: impl Into<ResponsibleParty>) -> Self {
         self.responsible_parties.push(v.into());
         self
@@ -6985,15 +7153,9 @@ impl ActionBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Action, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let type_ = self
-            .type_
-            .ok_or_else(|| BuildError::MissingField("required field `type` not set"))?;
-        let system = self
-            .system
-            .ok_or_else(|| BuildError::MissingField("required field `system` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let type_ = self.type_.ok_or(BuildError::MissingField("type"))?;
+        let system = self.system.ok_or(BuildError::MissingField("system"))?;
         Ok(Action {
             uuid,
             date: self.date,
@@ -7016,7 +7178,7 @@ impl Action {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct ResponsibleRole {
-    ///Ahuman-orientedidentifier reference to aroleperformed.
+    ///A human-oriented identifier reference to a role performed.
     pub role_id: String,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -7066,17 +7228,17 @@ impl ResponsibleRoleBuilder {
         self.role_id = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `party-uuids` field.
+    ///Append one entry to the `party-uuids` collection.
     pub fn party_uuids(mut self, v: impl Into<uuid::Uuid>) -> Self {
         self.party_uuids.push(v.into());
         self
@@ -7092,9 +7254,7 @@ impl ResponsibleRoleBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<ResponsibleRole, BuildError> {
-        let role_id = self
-            .role_id
-            .ok_or_else(|| BuildError::MissingField("required field `role-id` not set"))?;
+        let role_id = self.role_id.ok_or(BuildError::MissingField("role-id"))?;
         Ok(ResponsibleRole {
             role_id,
             props: self.props,
@@ -7119,49 +7279,7 @@ pub struct OscalHash {
     #[serde(rename = "value", skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
 }
-///Additional commentary about the containing object.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub struct Remarks {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<crate::primitives::MarkupMultiline>,
-}
-///The date and time the document was last made available.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub struct Published {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<chrono::DateTime<chrono::Utc>>,
-}
-///The date and time the document was last stored for later retrieval.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub struct LastModified {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<chrono::DateTime<chrono::Utc>>,
-}
-///Used to distinguish a specific revision of an OSCAL document from other previous and future versions.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub struct Version {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<String>,
-}
-///The OSCAL model version the document was authored against and will conform to as valid.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub struct OscalVersion {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<String>,
-}
-///An email address as defined byRFC 5322 Section 3.4.1.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub struct EmailAddress {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<String>,
-}
-///A telephone service number as defined byITU-T E.164.
+///A telephone service number as defined by ITU-T E.164.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct TelephoneNumber {
@@ -7175,6 +7293,9 @@ pub struct TelephoneNumber {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Address {
+    ///
+    #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
+    pub type_: Option<String>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub addr_lines: Vec<String>,
@@ -7197,6 +7318,7 @@ Construct via [`Address::builder()`], chain setters, then call [`AddressBuilder:
 #[must_use]
 #[derive(Debug)]
 pub struct AddressBuilder {
+    type_: Option<String>,
     addr_lines: Vec<String>,
     city: Option<String>,
     state: Option<String>,
@@ -7207,6 +7329,7 @@ impl AddressBuilder {
     /// Create an empty builder with all fields unset.
     pub fn new() -> Self {
         Self {
+            type_: None,
             addr_lines: Vec::new(),
             city: None,
             state: None,
@@ -7221,7 +7344,12 @@ impl Default for AddressBuilder {
     }
 }
 impl AddressBuilder {
-    ///Set the `addr-lines` field.
+    ///Set the `type` field.
+    pub fn type_(mut self, v: impl Into<String>) -> Self {
+        self.type_ = Some(v.into());
+        self
+    }
+    ///Append one entry to the `addr-lines` collection.
     pub fn addr_lines(mut self, v: impl Into<String>) -> Self {
         self.addr_lines.push(v.into());
         self
@@ -7253,6 +7381,7 @@ impl AddressBuilder {
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Address, BuildError> {
         Ok(Address {
+            type_: self.type_,
             addr_lines: self.addr_lines,
             city: self.city,
             state: self.state,
@@ -7267,14 +7396,7 @@ impl Address {
         AddressBuilder::new()
     }
 }
-///A single line of an address.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub struct AddrLine {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<String>,
-}
-///A document identifier qualified by an identifierscheme.
+///A document identifier qualified by an identifier scheme.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct DocumentId {
@@ -7284,12 +7406,78 @@ pub struct DocumentId {
     #[serde(rename = "identifier", skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
 }
+///Describes the operational status of the system component.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct SystemComponentStatus {
+    ///The operational status.
+    pub state: String,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remarks: Option<crate::primitives::MarkupMultiline>,
+}
+/**Builder for [`SystemComponentStatus`].
+
+Construct via [`SystemComponentStatus::builder()`], chain setters, then call [`SystemComponentStatusBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct SystemComponentStatusBuilder {
+    state: Option<String>,
+    remarks: Option<crate::primitives::MarkupMultiline>,
+}
+impl SystemComponentStatusBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            state: None,
+            remarks: None,
+        }
+    }
+}
+impl Default for SystemComponentStatusBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl SystemComponentStatusBuilder {
+    ///Set the `state` field.
+    pub fn state(mut self, v: impl Into<String>) -> Self {
+        self.state = Some(v.into());
+        self
+    }
+    ///Set the `remarks` field.
+    pub fn remarks(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.remarks = Some(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`SystemComponentStatus`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<SystemComponentStatus, BuildError> {
+        let state = self.state.ok_or(BuildError::MissingField("state"))?;
+        Ok(SystemComponentStatus {
+            state,
+            remarks: self.remarks,
+        })
+    }
+}
+impl SystemComponentStatus {
+    /// Return a new builder for this type.
+    pub fn builder() -> SystemComponentStatusBuilder {
+        SystemComponentStatusBuilder::new()
+    }
+}
 ///A defined component that can be part of an implemented system.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct SystemComponent {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this component elsewhere inthis or other OSCAL instances. The locally definedUUIDof thecomponentcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this component elsewhere in this or other OSCAL instances. The locally defined UUID of the component can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
+    ///
+    #[serde(rename = "type")]
+    pub type_: String,
     ///A human readable name for the system component.
     pub title: crate::primitives::MarkupLine,
     ///A description of the component, including information about its function.
@@ -7304,7 +7492,7 @@ pub struct SystemComponent {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub links: Vec<Link>,
     ///Describes the operational status of the system component.
-    pub status: Status,
+    pub status: SystemComponentStatus,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub responsible_roles: Vec<ResponsibleRole>,
@@ -7322,12 +7510,13 @@ Construct via [`SystemComponent::builder()`], chain setters, then call [`SystemC
 #[derive(Debug)]
 pub struct SystemComponentBuilder {
     uuid: Option<uuid::Uuid>,
+    type_: Option<String>,
     title: Option<crate::primitives::MarkupLine>,
     description: Option<crate::primitives::MarkupMultiline>,
     purpose: Option<crate::primitives::MarkupLine>,
     props: Vec<Property>,
     links: Vec<Link>,
-    status: Option<Status>,
+    status: Option<SystemComponentStatus>,
     responsible_roles: Vec<ResponsibleRole>,
     protocols: Vec<Protocol>,
     remarks: Option<crate::primitives::MarkupMultiline>,
@@ -7337,6 +7526,7 @@ impl SystemComponentBuilder {
     pub fn new() -> Self {
         Self {
             uuid: None,
+            type_: None,
             title: None,
             description: None,
             purpose: None,
@@ -7360,6 +7550,11 @@ impl SystemComponentBuilder {
         self.uuid = Some(v.into());
         self
     }
+    ///Set the `type` field.
+    pub fn type_(mut self, v: impl Into<String>) -> Self {
+        self.type_ = Some(v.into());
+        self
+    }
     ///Set the `title` field.
     pub fn title(mut self, v: impl Into<crate::primitives::MarkupLine>) -> Self {
         self.title = Some(v.into());
@@ -7375,27 +7570,27 @@ impl SystemComponentBuilder {
         self.purpose = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
     ///Set the `status` field.
-    pub fn status(mut self, v: impl Into<Status>) -> Self {
+    pub fn status(mut self, v: impl Into<SystemComponentStatus>) -> Self {
         self.status = Some(v.into());
         self
     }
-    ///Set the `responsible-roles` field.
+    ///Append one entry to the `responsible-roles` collection.
     pub fn responsible_roles(mut self, v: impl Into<ResponsibleRole>) -> Self {
         self.responsible_roles.push(v.into());
         self
     }
-    ///Set the `protocols` field.
+    ///Append one entry to the `protocols` collection.
     pub fn protocols(mut self, v: impl Into<Protocol>) -> Self {
         self.protocols.push(v.into());
         self
@@ -7411,20 +7606,16 @@ impl SystemComponentBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<SystemComponent, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let title = self
-            .title
-            .ok_or_else(|| BuildError::MissingField("required field `title` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let type_ = self.type_.ok_or(BuildError::MissingField("type"))?;
+        let title = self.title.ok_or(BuildError::MissingField("title"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
-        let status = self
-            .status
-            .ok_or_else(|| BuildError::MissingField("required field `status` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
+        let status = self.status.ok_or(BuildError::MissingField("status"))?;
         Ok(SystemComponent {
             uuid,
+            type_,
             title,
             description,
             purpose: self.purpose,
@@ -7447,10 +7638,10 @@ impl SystemComponent {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Protocol {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this service protocol information elsewhere inthis or other OSCAL instances. The locally definedUUIDof theservice protocolcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this service protocol information elsewhere in this or other OSCAL instances. The locally defined UUID of the service protocol can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub uuid: Option<uuid::Uuid>,
-    ///The common name of the protocol, which should be the appropriate "service name" from theIANA Service Name and Transport Protocol Port Number Registry.
+    ///The common name of the protocol, which should be the appropriate "service name" from the IANA Service Name and Transport Protocol Port Number Registry.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     ///A human readable name for the protocol (e.g., Transport Layer Security).
@@ -7503,7 +7694,7 @@ impl ProtocolBuilder {
         self.title = Some(v.into());
         self
     }
-    ///Set the `port-ranges` field.
+    ///Append one entry to the `port-ranges` collection.
     pub fn port_ranges(mut self, v: impl Into<PortRange>) -> Self {
         self.port_ranges.push(v.into());
         self
@@ -7663,9 +7854,7 @@ impl ImplementationStatusBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<ImplementationStatus, BuildError> {
-        let state = self
-            .state
-            .ok_or_else(|| BuildError::MissingField("required field `state` not set"))?;
+        let state = self.state.ok_or(BuildError::MissingField("state"))?;
         Ok(ImplementationStatus {
             state,
             remarks: self.remarks,
@@ -7682,7 +7871,7 @@ impl ImplementationStatus {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct SystemUser {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this user class elsewhere inthis or other OSCAL instances. The locally definedUUIDof thesystem usercan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this user class elsewhere in this or other OSCAL instances. The locally defined UUID of the system user can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///A name given to the user, which may be used by a tool for display and navigation.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -7767,22 +7956,22 @@ impl SystemUserBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `role-ids` field.
+    ///Append one entry to the `role-ids` collection.
     pub fn role_ids(mut self, v: impl Into<String>) -> Self {
         self.role_ids.push(v.into());
         self
     }
-    ///Set the `authorized-privileges` field.
+    ///Append one entry to the `authorized-privileges` collection.
     pub fn authorized_privileges(mut self, v: impl Into<AuthorizedPrivilege>) -> Self {
         self.authorized_privileges.push(v.into());
         self
@@ -7798,9 +7987,7 @@ impl SystemUserBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<SystemUser, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         Ok(SystemUser {
             uuid,
             title: self.title,
@@ -7869,7 +8056,7 @@ impl AuthorizedPrivilegeBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `functions-performed` field.
+    ///Append one entry to the `functions-performed` collection.
     pub fn functions_performed(mut self, v: impl Into<String>) -> Self {
         self.functions_performed.push(v.into());
         self
@@ -7880,9 +8067,7 @@ impl AuthorizedPrivilegeBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<AuthorizedPrivilege, BuildError> {
-        let title = self
-            .title
-            .ok_or_else(|| BuildError::MissingField("required field `title` not set"))?;
+        let title = self.title.ok_or(BuildError::MissingField("title"))?;
         Ok(AuthorizedPrivilege {
             title,
             description: self.description,
@@ -7896,18 +8081,11 @@ impl AuthorizedPrivilege {
         AuthorizedPrivilegeBuilder::new()
     }
 }
-///Describes a function performed for a given authorized privilege by this user class.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub struct FunctionPerformed {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<String>,
-}
 ///The set of components that are implemented in a given system inventory item.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct ImplementedComponent {
-    ///Amachine-orientedidentifier reference to acomponentthat is implemented as part of an inventory item.
+    ///A machine-oriented identifier reference to a component that is implemented as part of an inventory item.
     pub component_uuid: uuid::Uuid,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -7957,17 +8135,17 @@ impl ImplementedComponentBuilder {
         self.component_uuid = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `responsible-parties` field.
+    ///Append one entry to the `responsible-parties` collection.
     pub fn responsible_parties(mut self, v: impl Into<ResponsibleParty>) -> Self {
         self.responsible_parties.push(v.into());
         self
@@ -7985,7 +8163,7 @@ impl ImplementedComponentBuilder {
     pub fn build(self) -> ::core::result::Result<ImplementedComponent, BuildError> {
         let component_uuid = self
             .component_uuid
-            .ok_or_else(|| BuildError::MissingField("required field `component-uuid` not set"))?;
+            .ok_or(BuildError::MissingField("component-uuid"))?;
         Ok(ImplementedComponent {
             component_uuid,
             props: self.props,
@@ -8005,7 +8183,7 @@ impl ImplementedComponent {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct InventoryItem {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this inventory item elsewhere inthis or other OSCAL instances. The locally definedUUIDof theinventory itemcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this inventory item elsewhere in this or other OSCAL instances. The locally defined UUID of the inventory item can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///A summary of the inventory item stating its purpose within the system.
     pub description: crate::primitives::MarkupMultiline,
@@ -8020,7 +8198,7 @@ pub struct InventoryItem {
     pub responsible_parties: Vec<ResponsibleParty>,
     ///The set of components that are implemented in a given system inventory item.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub implemented_component: Vec<ImplementedComponent>,
+    pub implemented_components: Vec<ImplementedComponent>,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remarks: Option<crate::primitives::MarkupMultiline>,
@@ -8036,7 +8214,7 @@ pub struct InventoryItemBuilder {
     props: Vec<Property>,
     links: Vec<Link>,
     responsible_parties: Vec<ResponsibleParty>,
-    implemented_component: Vec<ImplementedComponent>,
+    implemented_components: Vec<ImplementedComponent>,
     remarks: Option<crate::primitives::MarkupMultiline>,
 }
 impl InventoryItemBuilder {
@@ -8048,7 +8226,7 @@ impl InventoryItemBuilder {
             props: Vec::new(),
             links: Vec::new(),
             responsible_parties: Vec::new(),
-            implemented_component: Vec::new(),
+            implemented_components: Vec::new(),
             remarks: None,
         }
     }
@@ -8069,24 +8247,24 @@ impl InventoryItemBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `responsible-parties` field.
+    ///Append one entry to the `responsible-parties` collection.
     pub fn responsible_parties(mut self, v: impl Into<ResponsibleParty>) -> Self {
         self.responsible_parties.push(v.into());
         self
     }
-    ///Set the `implemented-component` field.
-    pub fn implemented_component(mut self, v: impl Into<ImplementedComponent>) -> Self {
-        self.implemented_component.push(v.into());
+    ///Append one entry to the `implemented-components` collection.
+    pub fn implemented_components(mut self, v: impl Into<ImplementedComponent>) -> Self {
+        self.implemented_components.push(v.into());
         self
     }
     ///Set the `remarks` field.
@@ -8100,19 +8278,17 @@ impl InventoryItemBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<InventoryItem, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(InventoryItem {
             uuid,
             description,
             props: self.props,
             links: self.links,
             responsible_parties: self.responsible_parties,
-            implemented_component: self.implemented_component,
+            implemented_components: self.implemented_components,
             remarks: self.remarks,
         })
     }
@@ -8131,7 +8307,7 @@ pub struct SetParameter {
     pub param_id: String,
     ///A parameter value or set of values.
     #[serde(default)]
-    pub value: Vec<String>,
+    pub values: Vec<String>,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remarks: Option<crate::primitives::MarkupMultiline>,
@@ -8143,7 +8319,7 @@ Construct via [`SetParameter::builder()`], chain setters, then call [`SetParamet
 #[derive(Debug)]
 pub struct SetParameterBuilder {
     param_id: Option<String>,
-    value: Vec<String>,
+    values: Vec<String>,
     remarks: Option<crate::primitives::MarkupMultiline>,
 }
 impl SetParameterBuilder {
@@ -8151,7 +8327,7 @@ impl SetParameterBuilder {
     pub fn new() -> Self {
         Self {
             param_id: None,
-            value: Vec::new(),
+            values: Vec::new(),
             remarks: None,
         }
     }
@@ -8167,9 +8343,9 @@ impl SetParameterBuilder {
         self.param_id = Some(v.into());
         self
     }
-    ///Set the `value` field.
-    pub fn value(mut self, v: impl Into<String>) -> Self {
-        self.value.push(v.into());
+    ///Append one entry to the `values` collection.
+    pub fn values(mut self, v: impl Into<String>) -> Self {
+        self.values.push(v.into());
         self
     }
     ///Set the `remarks` field.
@@ -8183,12 +8359,10 @@ impl SetParameterBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<SetParameter, BuildError> {
-        let param_id = self
-            .param_id
-            .ok_or_else(|| BuildError::MissingField("required field `param-id` not set"))?;
+        let param_id = self.param_id.ok_or(BuildError::MissingField("param-id"))?;
         Ok(SetParameter {
             param_id,
-            value: self.value,
+            values: self.values,
             remarks: self.remarks,
         })
     }
@@ -8199,7 +8373,7 @@ impl SetParameter {
         SetParameterBuilder::new()
     }
 }
-///Ahuman-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this system identification property elsewhere inthis or other OSCAL instances. When referencing an externally definedsystem identification, thesystem identificationmust be used in the context of the external / imported OSCAL instance (e.g., uri-reference). This string should be assignedper-subject, which means it should be consistently used to identify the same system across revisions of the document.
+///A human-oriented, globally unique identifier with cross-instance scope that can be used to reference this system identification property elsewhere in this or other OSCAL instances. When referencing an externally defined system identification, the system identification must be used in the context of the external / imported OSCAL instance (e.g., uri-reference). This string should be assigned per-subject, which means it should be consistently used to identify the same system across revisions of the document.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct SystemId {
@@ -8212,7 +8386,7 @@ pub struct SystemId {
 ///Used to define data objects that are used in the assessment plan, that do not appear in the referenced SSP.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub struct LocalDefinitions {
+pub struct AssessmentPlanLocalDefinitions {
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub components: Vec<SystemComponent>,
@@ -8232,12 +8406,12 @@ pub struct LocalDefinitions {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remarks: Option<crate::primitives::MarkupMultiline>,
 }
-/**Builder for [`LocalDefinitions`].
+/**Builder for [`AssessmentPlanLocalDefinitions`].
 
-Construct via [`LocalDefinitions::builder()`], chain setters, then call [`LocalDefinitionsBuilder::build()`].*/
+Construct via [`AssessmentPlanLocalDefinitions::builder()`], chain setters, then call [`AssessmentPlanLocalDefinitionsBuilder::build()`].*/
 #[must_use]
 #[derive(Debug)]
-pub struct LocalDefinitionsBuilder {
+pub struct AssessmentPlanLocalDefinitionsBuilder {
     components: Vec<SystemComponent>,
     inventory_items: Vec<InventoryItem>,
     users: Vec<SystemUser>,
@@ -8245,7 +8419,7 @@ pub struct LocalDefinitionsBuilder {
     activities: Vec<Activity>,
     remarks: Option<crate::primitives::MarkupMultiline>,
 }
-impl LocalDefinitionsBuilder {
+impl AssessmentPlanLocalDefinitionsBuilder {
     /// Create an empty builder with all fields unset.
     pub fn new() -> Self {
         Self {
@@ -8258,33 +8432,33 @@ impl LocalDefinitionsBuilder {
         }
     }
 }
-impl Default for LocalDefinitionsBuilder {
+impl Default for AssessmentPlanLocalDefinitionsBuilder {
     fn default() -> Self {
         Self::new()
     }
 }
-impl LocalDefinitionsBuilder {
-    ///Set the `components` field.
+impl AssessmentPlanLocalDefinitionsBuilder {
+    ///Append one entry to the `components` collection.
     pub fn components(mut self, v: impl Into<SystemComponent>) -> Self {
         self.components.push(v.into());
         self
     }
-    ///Set the `inventory-items` field.
+    ///Append one entry to the `inventory-items` collection.
     pub fn inventory_items(mut self, v: impl Into<InventoryItem>) -> Self {
         self.inventory_items.push(v.into());
         self
     }
-    ///Set the `users` field.
+    ///Append one entry to the `users` collection.
     pub fn users(mut self, v: impl Into<SystemUser>) -> Self {
         self.users.push(v.into());
         self
     }
-    ///Set the `objectives-and-methods` field.
+    ///Append one entry to the `objectives-and-methods` collection.
     pub fn objectives_and_methods(mut self, v: impl Into<LocalObjective>) -> Self {
         self.objectives_and_methods.push(v.into());
         self
     }
-    ///Set the `activities` field.
+    ///Append one entry to the `activities` collection.
     pub fn activities(mut self, v: impl Into<Activity>) -> Self {
         self.activities.push(v.into());
         self
@@ -8294,13 +8468,13 @@ impl LocalDefinitionsBuilder {
         self.remarks = Some(v.into());
         self
     }
-    ///Consume the builder and return a fully constructed [`LocalDefinitions`].
+    ///Consume the builder and return a fully constructed [`AssessmentPlanLocalDefinitions`].
     ///
     /// # Errors
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
-    pub fn build(self) -> ::core::result::Result<LocalDefinitions, BuildError> {
-        Ok(LocalDefinitions {
+    pub fn build(self) -> ::core::result::Result<AssessmentPlanLocalDefinitions, BuildError> {
+        Ok(AssessmentPlanLocalDefinitions {
             components: self.components,
             inventory_items: self.inventory_items,
             users: self.users,
@@ -8310,10 +8484,10 @@ impl LocalDefinitionsBuilder {
         })
     }
 }
-impl LocalDefinitions {
+impl AssessmentPlanLocalDefinitions {
     /// Return a new builder for this type.
-    pub fn builder() -> LocalDefinitionsBuilder {
-        LocalDefinitionsBuilder::new()
+    pub fn builder() -> AssessmentPlanLocalDefinitionsBuilder {
+        AssessmentPlanLocalDefinitionsBuilder::new()
     }
 }
 ///Used to define various terms and conditions under which an assessment, described by the plan, can be performed. Each child part defines a different type of term or condition.
@@ -8344,7 +8518,7 @@ impl Default for TermsAndConditionsBuilder {
     }
 }
 impl TermsAndConditionsBuilder {
-    ///Set the `parts` field.
+    ///Append one entry to the `parts` collection.
     pub fn parts(mut self, v: impl Into<AssessmentPart>) -> Self {
         self.parts.push(v.into());
         self
@@ -8368,7 +8542,7 @@ impl TermsAndConditions {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct AssessmentPlan {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this assessment plan inthis or other OSCAL instances. The locally definedUUIDof theassessment plancan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this assessment plan in this or other OSCAL instances. The locally defined UUID of the assessment plan can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///
     pub metadata: Metadata,
@@ -8376,7 +8550,7 @@ pub struct AssessmentPlan {
     pub import_ssp: ImportSsp,
     ///Used to define data objects that are used in the assessment plan, that do not appear in the referenced SSP.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub local_definitions: Option<LocalDefinitions>,
+    pub local_definitions: Option<AssessmentPlanLocalDefinitions>,
     ///Used to define various terms and conditions under which an assessment, described by the plan, can be performed. Each child part defines a different type of term or condition.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub terms_and_conditions: Option<TermsAndConditions>,
@@ -8404,7 +8578,7 @@ pub struct AssessmentPlanBuilder {
     uuid: Option<uuid::Uuid>,
     metadata: Option<Metadata>,
     import_ssp: Option<ImportSsp>,
-    local_definitions: Option<LocalDefinitions>,
+    local_definitions: Option<AssessmentPlanLocalDefinitions>,
     terms_and_conditions: Option<TermsAndConditions>,
     reviewed_controls: Option<ReviewedControls>,
     assessment_subjects: Vec<AssessmentSubject>,
@@ -8451,7 +8625,7 @@ impl AssessmentPlanBuilder {
         self
     }
     ///Set the `local-definitions` field.
-    pub fn local_definitions(mut self, v: impl Into<LocalDefinitions>) -> Self {
+    pub fn local_definitions(mut self, v: impl Into<AssessmentPlanLocalDefinitions>) -> Self {
         self.local_definitions = Some(v.into());
         self
     }
@@ -8465,7 +8639,7 @@ impl AssessmentPlanBuilder {
         self.reviewed_controls = Some(v.into());
         self
     }
-    ///Set the `assessment-subjects` field.
+    ///Append one entry to the `assessment-subjects` collection.
     pub fn assessment_subjects(mut self, v: impl Into<AssessmentSubject>) -> Self {
         self.assessment_subjects.push(v.into());
         self
@@ -8475,7 +8649,7 @@ impl AssessmentPlanBuilder {
         self.assessment_assets = Some(v.into());
         self
     }
-    ///Set the `tasks` field.
+    ///Append one entry to the `tasks` collection.
     pub fn tasks(mut self, v: impl Into<Task>) -> Self {
         self.tasks.push(v.into());
         self
@@ -8491,18 +8665,14 @@ impl AssessmentPlanBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<AssessmentPlan, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let metadata = self
-            .metadata
-            .ok_or_else(|| BuildError::MissingField("required field `metadata` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let metadata = self.metadata.ok_or(BuildError::MissingField("metadata"))?;
         let import_ssp = self
             .import_ssp
-            .ok_or_else(|| BuildError::MissingField("required field `import-ssp` not set"))?;
-        let reviewed_controls = self.reviewed_controls.ok_or_else(|| {
-            BuildError::MissingField("required field `reviewed-controls` not set")
-        })?;
+            .ok_or(BuildError::MissingField("import-ssp"))?;
+        let reviewed_controls = self
+            .reviewed_controls
+            .ok_or(BuildError::MissingField("reviewed-controls"))?;
         Ok(AssessmentPlan {
             uuid,
             metadata,
@@ -8523,11 +8693,85 @@ impl AssessmentPlan {
         AssessmentPlanBuilder::new()
     }
 }
+///Used to define data objects that are used in the assessment plan, that do not appear in the referenced SSP.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct AssessmentResultsLocalDefinitions {
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub objectives_and_methods: Vec<LocalObjective>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub activities: Vec<Activity>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remarks: Option<crate::primitives::MarkupMultiline>,
+}
+/**Builder for [`AssessmentResultsLocalDefinitions`].
+
+Construct via [`AssessmentResultsLocalDefinitions::builder()`], chain setters, then call [`AssessmentResultsLocalDefinitionsBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct AssessmentResultsLocalDefinitionsBuilder {
+    objectives_and_methods: Vec<LocalObjective>,
+    activities: Vec<Activity>,
+    remarks: Option<crate::primitives::MarkupMultiline>,
+}
+impl AssessmentResultsLocalDefinitionsBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            objectives_and_methods: Vec::new(),
+            activities: Vec::new(),
+            remarks: None,
+        }
+    }
+}
+impl Default for AssessmentResultsLocalDefinitionsBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl AssessmentResultsLocalDefinitionsBuilder {
+    ///Append one entry to the `objectives-and-methods` collection.
+    pub fn objectives_and_methods(mut self, v: impl Into<LocalObjective>) -> Self {
+        self.objectives_and_methods.push(v.into());
+        self
+    }
+    ///Append one entry to the `activities` collection.
+    pub fn activities(mut self, v: impl Into<Activity>) -> Self {
+        self.activities.push(v.into());
+        self
+    }
+    ///Set the `remarks` field.
+    pub fn remarks(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.remarks = Some(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`AssessmentResultsLocalDefinitions`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<AssessmentResultsLocalDefinitions, BuildError> {
+        Ok(AssessmentResultsLocalDefinitions {
+            objectives_and_methods: self.objectives_and_methods,
+            activities: self.activities,
+            remarks: self.remarks,
+        })
+    }
+}
+impl AssessmentResultsLocalDefinitions {
+    /// Return a new builder for this type.
+    pub fn builder() -> AssessmentResultsLocalDefinitionsBuilder {
+        AssessmentResultsLocalDefinitionsBuilder::new()
+    }
+}
 ///Security assessment results, such as those provided by a FedRAMP assessor in the FedRAMP Security Assessment Report.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct AssessmentResults {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this assessment results instance inthis or other OSCAL instances. The locally definedUUIDof theassessment resultcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this assessment results instance in this or other OSCAL instances. The locally defined UUID of the assessment result can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///
     pub metadata: Metadata,
@@ -8535,7 +8779,7 @@ pub struct AssessmentResults {
     pub import_ap: ImportAp,
     ///Used to define data objects that are used in the assessment plan, that do not appear in the referenced SSP.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub local_definitions: Option<LocalDefinitions>,
+    pub local_definitions: Option<AssessmentResultsLocalDefinitions>,
     ///
     #[serde(default)]
     pub results: Vec<OscalResult>,
@@ -8552,7 +8796,7 @@ pub struct AssessmentResultsBuilder {
     uuid: Option<uuid::Uuid>,
     metadata: Option<Metadata>,
     import_ap: Option<ImportAp>,
-    local_definitions: Option<LocalDefinitions>,
+    local_definitions: Option<AssessmentResultsLocalDefinitions>,
     results: Vec<OscalResult>,
     back_matter: Option<BackMatter>,
 }
@@ -8591,11 +8835,11 @@ impl AssessmentResultsBuilder {
         self
     }
     ///Set the `local-definitions` field.
-    pub fn local_definitions(mut self, v: impl Into<LocalDefinitions>) -> Self {
+    pub fn local_definitions(mut self, v: impl Into<AssessmentResultsLocalDefinitions>) -> Self {
         self.local_definitions = Some(v.into());
         self
     }
-    ///Set the `results` field.
+    ///Append one entry to the `results` collection.
     pub fn results(mut self, v: impl Into<OscalResult>) -> Self {
         self.results.push(v.into());
         self
@@ -8611,15 +8855,11 @@ impl AssessmentResultsBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<AssessmentResults, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let metadata = self
-            .metadata
-            .ok_or_else(|| BuildError::MissingField("required field `metadata` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let metadata = self.metadata.ok_or(BuildError::MissingField("metadata"))?;
         let import_ap = self
             .import_ap
-            .ok_or_else(|| BuildError::MissingField("required field `import-ap` not set"))?;
+            .ok_or(BuildError::MissingField("import-ap"))?;
         Ok(AssessmentResults {
             uuid,
             metadata,
@@ -8634,6 +8874,102 @@ impl AssessmentResults {
     /// Return a new builder for this type.
     pub fn builder() -> AssessmentResultsBuilder {
         AssessmentResultsBuilder::new()
+    }
+}
+///Used to define data objects that are used in the assessment plan, that do not appear in the referenced SSP.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct OscalResultLocalDefinitions {
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub components: Vec<SystemComponent>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub inventory_items: Vec<InventoryItem>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub users: Vec<SystemUser>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub assessment_assets: Option<AssessmentAssets>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tasks: Vec<Task>,
+}
+/**Builder for [`OscalResultLocalDefinitions`].
+
+Construct via [`OscalResultLocalDefinitions::builder()`], chain setters, then call [`OscalResultLocalDefinitionsBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct OscalResultLocalDefinitionsBuilder {
+    components: Vec<SystemComponent>,
+    inventory_items: Vec<InventoryItem>,
+    users: Vec<SystemUser>,
+    assessment_assets: Option<AssessmentAssets>,
+    tasks: Vec<Task>,
+}
+impl OscalResultLocalDefinitionsBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            components: Vec::new(),
+            inventory_items: Vec::new(),
+            users: Vec::new(),
+            assessment_assets: None,
+            tasks: Vec::new(),
+        }
+    }
+}
+impl Default for OscalResultLocalDefinitionsBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl OscalResultLocalDefinitionsBuilder {
+    ///Append one entry to the `components` collection.
+    pub fn components(mut self, v: impl Into<SystemComponent>) -> Self {
+        self.components.push(v.into());
+        self
+    }
+    ///Append one entry to the `inventory-items` collection.
+    pub fn inventory_items(mut self, v: impl Into<InventoryItem>) -> Self {
+        self.inventory_items.push(v.into());
+        self
+    }
+    ///Append one entry to the `users` collection.
+    pub fn users(mut self, v: impl Into<SystemUser>) -> Self {
+        self.users.push(v.into());
+        self
+    }
+    ///Set the `assessment-assets` field.
+    pub fn assessment_assets(mut self, v: impl Into<AssessmentAssets>) -> Self {
+        self.assessment_assets = Some(v.into());
+        self
+    }
+    ///Append one entry to the `tasks` collection.
+    pub fn tasks(mut self, v: impl Into<Task>) -> Self {
+        self.tasks.push(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`OscalResultLocalDefinitions`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<OscalResultLocalDefinitions, BuildError> {
+        Ok(OscalResultLocalDefinitions {
+            components: self.components,
+            inventory_items: self.inventory_items,
+            users: self.users,
+            assessment_assets: self.assessment_assets,
+            tasks: self.tasks,
+        })
+    }
+}
+impl OscalResultLocalDefinitions {
+    /// Return a new builder for this type.
+    pub fn builder() -> OscalResultLocalDefinitionsBuilder {
+        OscalResultLocalDefinitionsBuilder::new()
     }
 }
 ///A set of textual statements, typically written by the assessor.
@@ -8671,12 +9007,12 @@ impl Default for AttestationBuilder {
     }
 }
 impl AttestationBuilder {
-    ///Set the `responsible-parties` field.
+    ///Append one entry to the `responsible-parties` collection.
     pub fn responsible_parties(mut self, v: impl Into<ResponsibleParty>) -> Self {
         self.responsible_parties.push(v.into());
         self
     }
-    ///Set the `parts` field.
+    ///Append one entry to the `parts` collection.
     pub fn parts(mut self, v: impl Into<AssessmentPart>) -> Self {
         self.parts.push(v.into());
         self
@@ -8699,13 +9035,164 @@ impl Attestation {
         AttestationBuilder::new()
     }
 }
+///Identifies the result of an action and/or task that occurred as part of executing an assessment plan or an assessment event that occurred in producing the assessment results.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct AssessmentLogEntry {
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference an assessment event in this or other OSCAL instances. The locally defined UUID of the assessment log entry can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    pub uuid: uuid::Uuid,
+    ///The title for this event.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<crate::primitives::MarkupLine>,
+    ///A human-readable description of this event.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<crate::primitives::MarkupMultiline>,
+    ///Identifies the start date and time of an event.
+    pub start: chrono::DateTime<chrono::Utc>,
+    ///Identifies the end date and time of an event. If the event is a point in time, the start and end will be the same date and time.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub end: Option<chrono::DateTime<chrono::Utc>>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub props: Vec<Property>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<Link>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub logged_by: Vec<LoggedBy>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub related_tasks: Vec<RelatedTask>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remarks: Option<crate::primitives::MarkupMultiline>,
+}
+/**Builder for [`AssessmentLogEntry`].
+
+Construct via [`AssessmentLogEntry::builder()`], chain setters, then call [`AssessmentLogEntryBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct AssessmentLogEntryBuilder {
+    uuid: Option<uuid::Uuid>,
+    title: Option<crate::primitives::MarkupLine>,
+    description: Option<crate::primitives::MarkupMultiline>,
+    start: Option<chrono::DateTime<chrono::Utc>>,
+    end: Option<chrono::DateTime<chrono::Utc>>,
+    props: Vec<Property>,
+    links: Vec<Link>,
+    logged_by: Vec<LoggedBy>,
+    related_tasks: Vec<RelatedTask>,
+    remarks: Option<crate::primitives::MarkupMultiline>,
+}
+impl AssessmentLogEntryBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            uuid: None,
+            title: None,
+            description: None,
+            start: None,
+            end: None,
+            props: Vec::new(),
+            links: Vec::new(),
+            logged_by: Vec::new(),
+            related_tasks: Vec::new(),
+            remarks: None,
+        }
+    }
+}
+impl Default for AssessmentLogEntryBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl AssessmentLogEntryBuilder {
+    ///Set the `uuid` field.
+    pub fn uuid(mut self, v: impl Into<uuid::Uuid>) -> Self {
+        self.uuid = Some(v.into());
+        self
+    }
+    ///Set the `title` field.
+    pub fn title(mut self, v: impl Into<crate::primitives::MarkupLine>) -> Self {
+        self.title = Some(v.into());
+        self
+    }
+    ///Set the `description` field.
+    pub fn description(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.description = Some(v.into());
+        self
+    }
+    ///Set the `start` field.
+    pub fn start(mut self, v: impl Into<chrono::DateTime<chrono::Utc>>) -> Self {
+        self.start = Some(v.into());
+        self
+    }
+    ///Set the `end` field.
+    pub fn end(mut self, v: impl Into<chrono::DateTime<chrono::Utc>>) -> Self {
+        self.end = Some(v.into());
+        self
+    }
+    ///Append one entry to the `props` collection.
+    pub fn props(mut self, v: impl Into<Property>) -> Self {
+        self.props.push(v.into());
+        self
+    }
+    ///Append one entry to the `links` collection.
+    pub fn links(mut self, v: impl Into<Link>) -> Self {
+        self.links.push(v.into());
+        self
+    }
+    ///Append one entry to the `logged-by` collection.
+    pub fn logged_by(mut self, v: impl Into<LoggedBy>) -> Self {
+        self.logged_by.push(v.into());
+        self
+    }
+    ///Append one entry to the `related-tasks` collection.
+    pub fn related_tasks(mut self, v: impl Into<RelatedTask>) -> Self {
+        self.related_tasks.push(v.into());
+        self
+    }
+    ///Set the `remarks` field.
+    pub fn remarks(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.remarks = Some(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`AssessmentLogEntry`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<AssessmentLogEntry, BuildError> {
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let start = self.start.ok_or(BuildError::MissingField("start"))?;
+        Ok(AssessmentLogEntry {
+            uuid,
+            title: self.title,
+            description: self.description,
+            start,
+            end: self.end,
+            props: self.props,
+            links: self.links,
+            logged_by: self.logged_by,
+            related_tasks: self.related_tasks,
+            remarks: self.remarks,
+        })
+    }
+}
+impl AssessmentLogEntry {
+    /// Return a new builder for this type.
+    pub fn builder() -> AssessmentLogEntryBuilder {
+        AssessmentLogEntryBuilder::new()
+    }
+}
 ///A log of all assessment-related actions taken.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct AssessmentLog {
     ///Identifies the result of an action and/or task that occurred as part of executing an assessment plan or an assessment event that occurred in producing the assessment results.
     #[serde(default)]
-    pub entry: Vec<Entry>,
+    pub entries: Vec<AssessmentLogEntry>,
 }
 /**Builder for [`AssessmentLog`].
 
@@ -8713,12 +9200,14 @@ Construct via [`AssessmentLog::builder()`], chain setters, then call [`Assessmen
 #[must_use]
 #[derive(Debug)]
 pub struct AssessmentLogBuilder {
-    entry: Vec<Entry>,
+    entries: Vec<AssessmentLogEntry>,
 }
 impl AssessmentLogBuilder {
     /// Create an empty builder with all fields unset.
     pub fn new() -> Self {
-        Self { entry: Vec::new() }
+        Self {
+            entries: Vec::new(),
+        }
     }
 }
 impl Default for AssessmentLogBuilder {
@@ -8727,9 +9216,9 @@ impl Default for AssessmentLogBuilder {
     }
 }
 impl AssessmentLogBuilder {
-    ///Set the `entry` field.
-    pub fn entry(mut self, v: impl Into<Entry>) -> Self {
-        self.entry.push(v.into());
+    ///Append one entry to the `entries` collection.
+    pub fn entries(mut self, v: impl Into<AssessmentLogEntry>) -> Self {
+        self.entries.push(v.into());
         self
     }
     ///Consume the builder and return a fully constructed [`AssessmentLog`].
@@ -8738,7 +9227,9 @@ impl AssessmentLogBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<AssessmentLog, BuildError> {
-        Ok(AssessmentLog { entry: self.entry })
+        Ok(AssessmentLog {
+            entries: self.entries,
+        })
     }
 }
 impl AssessmentLog {
@@ -8751,7 +9242,7 @@ impl AssessmentLog {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct OscalResult {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this set of results inthis or other OSCAL instances. The locally definedUUIDof theassessment resultcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this set of results in this or other OSCAL instances. The locally defined UUID of the assessment result can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///The title for this set of results.
     pub title: crate::primitives::MarkupLine,
@@ -8770,12 +9261,12 @@ pub struct OscalResult {
     pub links: Vec<Link>,
     ///Used to define data objects that are used in the assessment plan, that do not appear in the referenced SSP.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub local_definitions: Option<LocalDefinitions>,
+    pub local_definitions: Option<OscalResultLocalDefinitions>,
     ///
     pub reviewed_controls: ReviewedControls,
     ///A set of textual statements, typically written by the assessor.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub attestation: Vec<Attestation>,
+    pub attestations: Vec<Attestation>,
     ///A log of all assessment-related actions taken.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub assessment_log: Option<AssessmentLog>,
@@ -8805,9 +9296,9 @@ pub struct OscalResultBuilder {
     end: Option<chrono::DateTime<chrono::Utc>>,
     props: Vec<Property>,
     links: Vec<Link>,
-    local_definitions: Option<LocalDefinitions>,
+    local_definitions: Option<OscalResultLocalDefinitions>,
     reviewed_controls: Option<ReviewedControls>,
-    attestation: Vec<Attestation>,
+    attestations: Vec<Attestation>,
     assessment_log: Option<AssessmentLog>,
     observations: Vec<Observation>,
     risks: Vec<Risk>,
@@ -8827,7 +9318,7 @@ impl OscalResultBuilder {
             links: Vec::new(),
             local_definitions: None,
             reviewed_controls: None,
-            attestation: Vec::new(),
+            attestations: Vec::new(),
             assessment_log: None,
             observations: Vec::new(),
             risks: Vec::new(),
@@ -8867,18 +9358,18 @@ impl OscalResultBuilder {
         self.end = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
     ///Set the `local-definitions` field.
-    pub fn local_definitions(mut self, v: impl Into<LocalDefinitions>) -> Self {
+    pub fn local_definitions(mut self, v: impl Into<OscalResultLocalDefinitions>) -> Self {
         self.local_definitions = Some(v.into());
         self
     }
@@ -8887,9 +9378,9 @@ impl OscalResultBuilder {
         self.reviewed_controls = Some(v.into());
         self
     }
-    ///Set the `attestation` field.
-    pub fn attestation(mut self, v: impl Into<Attestation>) -> Self {
-        self.attestation.push(v.into());
+    ///Append one entry to the `attestations` collection.
+    pub fn attestations(mut self, v: impl Into<Attestation>) -> Self {
+        self.attestations.push(v.into());
         self
     }
     ///Set the `assessment-log` field.
@@ -8897,17 +9388,17 @@ impl OscalResultBuilder {
         self.assessment_log = Some(v.into());
         self
     }
-    ///Set the `observations` field.
+    ///Append one entry to the `observations` collection.
     pub fn observations(mut self, v: impl Into<Observation>) -> Self {
         self.observations.push(v.into());
         self
     }
-    ///Set the `risks` field.
+    ///Append one entry to the `risks` collection.
     pub fn risks(mut self, v: impl Into<Risk>) -> Self {
         self.risks.push(v.into());
         self
     }
-    ///Set the `findings` field.
+    ///Append one entry to the `findings` collection.
     pub fn findings(mut self, v: impl Into<Finding>) -> Self {
         self.findings.push(v.into());
         self
@@ -8923,21 +9414,15 @@ impl OscalResultBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<OscalResult, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let title = self
-            .title
-            .ok_or_else(|| BuildError::MissingField("required field `title` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let title = self.title.ok_or(BuildError::MissingField("title"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
-        let start = self
-            .start
-            .ok_or_else(|| BuildError::MissingField("required field `start` not set"))?;
-        let reviewed_controls = self.reviewed_controls.ok_or_else(|| {
-            BuildError::MissingField("required field `reviewed-controls` not set")
-        })?;
+            .ok_or(BuildError::MissingField("description"))?;
+        let start = self.start.ok_or(BuildError::MissingField("start"))?;
+        let reviewed_controls = self
+            .reviewed_controls
+            .ok_or(BuildError::MissingField("reviewed-controls"))?;
         Ok(OscalResult {
             uuid,
             title,
@@ -8948,7 +9433,7 @@ impl OscalResultBuilder {
             links: self.links,
             local_definitions: self.local_definitions,
             reviewed_controls,
-            attestation: self.attestation,
+            attestations: self.attestations,
             assessment_log: self.assessment_log,
             observations: self.observations,
             risks: self.risks,
@@ -9013,9 +9498,7 @@ impl ImportApBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<ImportAp, BuildError> {
-        let href = self
-            .href
-            .ok_or_else(|| BuildError::MissingField("required field `href` not set"))?;
+        let href = self.href.ok_or(BuildError::MissingField("href"))?;
         Ok(ImportAp {
             href,
             remarks: self.remarks,
@@ -9028,7 +9511,7 @@ impl ImportAp {
         ImportApBuilder::new()
     }
 }
-///A structured,organized collectionof control information.
+///A structured, organized collection of control information.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Catalog {
@@ -9091,17 +9574,17 @@ impl CatalogBuilder {
         self.metadata = Some(v.into());
         self
     }
-    ///Set the `params` field.
+    ///Append one entry to the `params` collection.
     pub fn params(mut self, v: impl Into<Parameter>) -> Self {
         self.params.push(v.into());
         self
     }
-    ///Set the `controls` field.
+    ///Append one entry to the `controls` collection.
     pub fn controls(mut self, v: impl Into<Control>) -> Self {
         self.controls.push(v.into());
         self
     }
-    ///Set the `groups` field.
+    ///Append one entry to the `groups` collection.
     pub fn groups(mut self, v: impl Into<Group>) -> Self {
         self.groups.push(v.into());
         self
@@ -9117,12 +9600,8 @@ impl CatalogBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Catalog, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let metadata = self
-            .metadata
-            .ok_or_else(|| BuildError::MissingField("required field `metadata` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let metadata = self.metadata.ok_or(BuildError::MissingField("metadata"))?;
         Ok(Catalog {
             uuid,
             metadata,
@@ -9223,32 +9702,32 @@ impl GroupBuilder {
         self.title = Some(v.into());
         self
     }
-    ///Set the `params` field.
+    ///Append one entry to the `params` collection.
     pub fn params(mut self, v: impl Into<Parameter>) -> Self {
         self.params.push(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `parts` field.
+    ///Append one entry to the `parts` collection.
     pub fn parts(mut self, v: impl Into<Part>) -> Self {
         self.parts.push(v.into());
         self
     }
-    ///Set the `groups` field.
+    ///Append one entry to the `groups` collection.
     pub fn groups(mut self, v: impl Into<Group>) -> Self {
         self.groups.push(v.into());
         self
     }
-    ///Set the `controls` field.
+    ///Append one entry to the `controls` collection.
     pub fn controls(mut self, v: impl Into<Control>) -> Self {
         self.controls.push(v.into());
         self
@@ -9259,9 +9738,7 @@ impl GroupBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Group, BuildError> {
-        let title = self
-            .title
-            .ok_or_else(|| BuildError::MissingField("required field `title` not set"))?;
+        let title = self.title.ok_or(BuildError::MissingField("title"))?;
         Ok(Group {
             id: self.id,
             class: self.class,
@@ -9281,7 +9758,7 @@ impl Group {
         GroupBuilder::new()
     }
 }
-///Astructured objectrepresenting a requirement or guideline, which when implemented will reduce an aspect of risk related to an information system and its information.
+///A structured object representing a requirement or guideline, which when implemented will reduce an aspect of risk related to an information system and its information.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Control {
@@ -9359,27 +9836,27 @@ impl ControlBuilder {
         self.title = Some(v.into());
         self
     }
-    ///Set the `params` field.
+    ///Append one entry to the `params` collection.
     pub fn params(mut self, v: impl Into<Parameter>) -> Self {
         self.params.push(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `parts` field.
+    ///Append one entry to the `parts` collection.
     pub fn parts(mut self, v: impl Into<Part>) -> Self {
         self.parts.push(v.into());
         self
     }
-    ///Set the `controls` field.
+    ///Append one entry to the `controls` collection.
     pub fn controls(mut self, v: impl Into<Control>) -> Self {
         self.controls.push(v.into());
         self
@@ -9390,12 +9867,8 @@ impl ControlBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Control, BuildError> {
-        let id = self
-            .id
-            .ok_or_else(|| BuildError::MissingField("required field `id` not set"))?;
-        let title = self
-            .title
-            .ok_or_else(|| BuildError::MissingField("required field `title` not set"))?;
+        let id = self.id.ok_or(BuildError::MissingField("id"))?;
+        let title = self.title.ok_or(BuildError::MissingField("title"))?;
         Ok(Control {
             id,
             class: self.class,
@@ -9476,7 +9949,7 @@ impl MappingCollectionBuilder {
         self.provenance = Some(v.into());
         self
     }
-    ///Set the `mappings` field.
+    ///Append one entry to the `mappings` collection.
     pub fn mappings(mut self, v: impl Into<Mapping>) -> Self {
         self.mappings.push(v.into());
         self
@@ -9492,15 +9965,11 @@ impl MappingCollectionBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<MappingCollection, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let metadata = self
-            .metadata
-            .ok_or_else(|| BuildError::MissingField("required field `metadata` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let metadata = self.metadata.ok_or(BuildError::MissingField("metadata"))?;
         let provenance = self
             .provenance
-            .ok_or_else(|| BuildError::MissingField("required field `provenance` not set"))?;
+            .ok_or(BuildError::MissingField("provenance"))?;
         Ok(MappingCollection {
             uuid,
             metadata,
@@ -9520,7 +9989,7 @@ impl MappingCollection {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Mapping {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this mapping definition elsewhere in this or other OSCAL instances. The locally definedUUIDof themappingcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same mapping across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this mapping definition elsewhere in this or other OSCAL instances. The locally defined UUID of the mapping can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same mapping across revisions of the document.
     pub uuid: uuid::Uuid,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -9643,17 +10112,17 @@ impl MappingBuilder {
         self.target_resource = Some(v.into());
         self
     }
-    ///Set the `maps` field.
+    ///Append one entry to the `maps` collection.
     pub fn maps(mut self, v: impl Into<Map>) -> Self {
         self.maps.push(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -9694,15 +10163,13 @@ impl MappingBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Mapping, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         let source_resource = self
             .source_resource
-            .ok_or_else(|| BuildError::MissingField("required field `source-resource` not set"))?;
+            .ok_or(BuildError::MissingField("source-resource"))?;
         let target_resource = self
             .target_resource
-            .ok_or_else(|| BuildError::MissingField("required field `target-resource` not set"))?;
+            .ok_or(BuildError::MissingField("target-resource"))?;
         Ok(Mapping {
             uuid,
             method: self.method,
@@ -9740,7 +10207,7 @@ pub struct Map {
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
     pub matching_rationale: Option<String>,
-    ///The relationship type for the mapping entry, which describes the relationship between the effective requirements of the specified source and target sets in the context of thematching-rationalemethod globaly defined in theprovenanceunless overwritten locally in themap. Therelationshiptype and thematching-rationalemust be used together. However, more than onematching-rationalemethod may apply to asourceandtargetpair.
+    ///The relationship type for the mapping entry, which describes the relationship between the effective requirements of the specified source and target sets in the context of the matching-rationale method globaly defined in the provenance unless overwritten locally in the map. The relationship type and the matching-rationale must be used together. However, more than one matching-rationale method may apply to a source and target pair.
     pub relationship: String,
     ///
     #[serde(default)]
@@ -9831,17 +10298,17 @@ impl MapBuilder {
         self.relationship = Some(v.into());
         self
     }
-    ///Set the `sources` field.
+    ///Append one entry to the `sources` collection.
     pub fn sources(mut self, v: impl Into<MappingItem>) -> Self {
         self.sources.push(v.into());
         self
     }
-    ///Set the `targets` field.
+    ///Append one entry to the `targets` collection.
     pub fn targets(mut self, v: impl Into<MappingItem>) -> Self {
         self.targets.push(v.into());
         self
     }
-    ///Set the `qualifiers` field.
+    ///Append one entry to the `qualifiers` collection.
     pub fn qualifiers(mut self, v: impl Into<QualifierItem>) -> Self {
         self.qualifiers.push(v.into());
         self
@@ -9856,12 +10323,12 @@ impl MapBuilder {
         self.coverage = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -9877,12 +10344,10 @@ impl MapBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Map, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         let relationship = self
             .relationship
-            .ok_or_else(|| BuildError::MissingField("required field `relationship` not set"))?;
+            .ok_or(BuildError::MissingField("relationship"))?;
         Ok(Map {
             uuid,
             ns: self.ns,
@@ -9912,7 +10377,7 @@ pub struct MappingItem {
     ///The semantic type of the subject.
     #[serde(rename = "type")]
     pub type_: String,
-    ///A reference to an identified subject that is of the specifiedtype.
+    ///A reference to an identified subject that is of the specified type .
     pub id_ref: String,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -9964,12 +10429,12 @@ impl MappingItemBuilder {
         self.id_ref = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -9985,12 +10450,8 @@ impl MappingItemBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<MappingItem, BuildError> {
-        let type_ = self
-            .type_
-            .ok_or_else(|| BuildError::MissingField("required field `type` not set"))?;
-        let id_ref = self
-            .id_ref
-            .ok_or_else(|| BuildError::MissingField("required field `id-ref` not set"))?;
+        let type_ = self.type_.ok_or(BuildError::MissingField("type"))?;
+        let id_ref = self.id_ref.ok_or(BuildError::MissingField("id-ref"))?;
         Ok(MappingItem {
             type_,
             id_ref,
@@ -10010,7 +10471,7 @@ impl MappingItem {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct MappingResourceReference {
-    ///An optional namespace qualifying the resource'stype.
+    ///An optional namespace qualifying the resource's type.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ns: Option<url::Url>,
     ///The semantic type of the resource.
@@ -10075,12 +10536,12 @@ impl MappingResourceReferenceBuilder {
         self.href = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -10096,12 +10557,8 @@ impl MappingResourceReferenceBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<MappingResourceReference, BuildError> {
-        let type_ = self
-            .type_
-            .ok_or_else(|| BuildError::MissingField("required field `type` not set"))?;
-        let href = self
-            .href
-            .ok_or_else(|| BuildError::MissingField("required field `href` not set"))?;
+        let type_ = self.type_.ok_or(BuildError::MissingField("type"))?;
+        let href = self.href.ok_or(BuildError::MissingField("href"))?;
         Ok(MappingResourceReference {
             ns: self.ns,
             type_,
@@ -10195,18 +10652,14 @@ impl QualifierItemBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<QualifierItem, BuildError> {
-        let subject = self
-            .subject
-            .ok_or_else(|| BuildError::MissingField("required field `subject` not set"))?;
+        let subject = self.subject.ok_or(BuildError::MissingField("subject"))?;
         let predicate = self
             .predicate
-            .ok_or_else(|| BuildError::MissingField("required field `predicate` not set"))?;
-        let category = self
-            .category
-            .ok_or_else(|| BuildError::MissingField("required field `category` not set"))?;
+            .ok_or(BuildError::MissingField("predicate"))?;
+        let category = self.category.ok_or(BuildError::MissingField("category"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(QualifierItem {
             subject,
             predicate,
@@ -10323,17 +10776,17 @@ impl MappingProvenanceBuilder {
         self.mapping_description = Some(v.into());
         self
     }
-    ///Set the `responsible-parties` field.
+    ///Append one entry to the `responsible-parties` collection.
     pub fn responsible_parties(mut self, v: impl Into<ResponsibleParty>) -> Self {
         self.responsible_parties.push(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -10349,18 +10802,14 @@ impl MappingProvenanceBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<MappingProvenance, BuildError> {
-        let method = self
-            .method
-            .ok_or_else(|| BuildError::MissingField("required field `method` not set"))?;
-        let matching_rationale = self.matching_rationale.ok_or_else(|| {
-            BuildError::MissingField("required field `matching-rationale` not set")
-        })?;
-        let status = self
-            .status
-            .ok_or_else(|| BuildError::MissingField("required field `status` not set"))?;
-        let mapping_description = self.mapping_description.ok_or_else(|| {
-            BuildError::MissingField("required field `mapping-description` not set")
-        })?;
+        let method = self.method.ok_or(BuildError::MissingField("method"))?;
+        let matching_rationale = self
+            .matching_rationale
+            .ok_or(BuildError::MissingField("matching-rationale"))?;
+        let status = self.status.ok_or(BuildError::MissingField("status"))?;
+        let mapping_description = self
+            .mapping_description
+            .ok_or(BuildError::MissingField("mapping-description"))?;
         Ok(MappingProvenance {
             method,
             matching_rationale,
@@ -10381,11 +10830,11 @@ impl MappingProvenance {
         MappingProvenanceBuilder::new()
     }
 }
-///Aby-idcollection of all controls that were not mapped at all in thismapping-collection. If a control is partially mapped, the parts of the control are not mappable, the gap and discrepancies should be documented in therelationship-gal.
+///A by-id collection of all controls that were not mapped at all in this mapping-collection. If a control is partially mapped, the parts of the control are not mappable, the gap and discrepancies should be documented in the relationship-gal.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct GapSummary {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this mapping gap summary elsewhere inthis or other OSCAL instances. The locally definedUUIDof theSSPcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance).This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this mapping gap summary elsewhere in this or other OSCAL instances. The locally defined UUID of the SSP can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance).This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///
     #[serde(default)]
@@ -10420,7 +10869,7 @@ impl GapSummaryBuilder {
         self.uuid = Some(v.into());
         self
     }
-    ///Set the `unmapped-controls` field.
+    ///Append one entry to the `unmapped-controls` collection.
     pub fn unmapped_controls(mut self, v: impl Into<SelectControlById>) -> Self {
         self.unmapped_controls.push(v.into());
         self
@@ -10431,9 +10880,7 @@ impl GapSummaryBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<GapSummary, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         Ok(GapSummary {
             uuid,
             unmapped_controls: self.unmapped_controls,
@@ -10519,21 +10966,7 @@ pub struct Coverage {
     #[serde(rename = "target-coverage", skip_serializing_if = "Option::is_none")]
     pub value: Option<f64>,
 }
-///A decimal value from 0-1, representing a percentage.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub struct Percentage {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<f64>,
-}
-///Description of the context and intended use of the mapping set.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub struct MappingDescription {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<crate::primitives::MarkupMultiline>,
-}
-///Each OSCAL profile is defined by aprofileelement.
+///Each OSCAL profile is defined by a profile element.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Profile {
@@ -10596,7 +11029,7 @@ impl ProfileBuilder {
         self.metadata = Some(v.into());
         self
     }
-    ///Set the `imports` field.
+    ///Append one entry to the `imports` collection.
     pub fn imports(mut self, v: impl Into<Import>) -> Self {
         self.imports.push(v.into());
         self
@@ -10622,12 +11055,8 @@ impl ProfileBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Profile, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let metadata = self
-            .metadata
-            .ok_or_else(|| BuildError::MissingField("required field `metadata` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let metadata = self.metadata.ok_or(BuildError::MissingField("metadata"))?;
         Ok(Profile {
             uuid,
             metadata,
@@ -10644,20 +11073,18 @@ impl Profile {
         ProfileBuilder::new()
     }
 }
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum ImportChoice1 {
-    IncludeAll(IncludeAll),
-    SelectControlById(Vec<SelectControlById>),
-}
 ///Designates a referenced source catalog or profile that provides a source of control information for use in creating a new overlay or baseline.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Import {
     ///A resolvable URL reference to the base catalog or profile that this profile is tailoring.
     pub href: crate::primitives::UriReference,
+    ///
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub import_choice1: Option<ImportChoice1>,
+    pub include_all: Option<IncludeAll>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub include_controls: Vec<SelectControlById>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub exclude_controls: Vec<SelectControlById>,
@@ -10669,7 +11096,8 @@ Construct via [`Import::builder()`], chain setters, then call [`ImportBuilder::b
 #[derive(Debug)]
 pub struct ImportBuilder {
     href: Option<crate::primitives::UriReference>,
-    import_choice1: Option<ImportChoice1>,
+    include_all: Option<IncludeAll>,
+    include_controls: Vec<SelectControlById>,
     exclude_controls: Vec<SelectControlById>,
 }
 impl ImportBuilder {
@@ -10677,7 +11105,8 @@ impl ImportBuilder {
     pub fn new() -> Self {
         Self {
             href: None,
-            import_choice1: None,
+            include_all: None,
+            include_controls: Vec::new(),
             exclude_controls: Vec::new(),
         }
     }
@@ -10693,12 +11122,17 @@ impl ImportBuilder {
         self.href = Some(v.into());
         self
     }
-    ///Set the `import_choice1` field.
-    pub fn import_choice1(mut self, v: impl Into<ImportChoice1>) -> Self {
-        self.import_choice1 = Some(v.into());
+    ///Set the `include-all` field.
+    pub fn include_all(mut self, v: impl Into<IncludeAll>) -> Self {
+        self.include_all = Some(v.into());
         self
     }
-    ///Set the `exclude-controls` field.
+    ///Append one entry to the `include-controls` collection.
+    pub fn include_controls(mut self, v: impl Into<SelectControlById>) -> Self {
+        self.include_controls.push(v.into());
+        self
+    }
+    ///Append one entry to the `exclude-controls` collection.
     pub fn exclude_controls(mut self, v: impl Into<SelectControlById>) -> Self {
         self.exclude_controls.push(v.into());
         self
@@ -10709,12 +11143,11 @@ impl ImportBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Import, BuildError> {
-        let href = self
-            .href
-            .ok_or_else(|| BuildError::MissingField("required field `href` not set"))?;
+        let href = self.href.ok_or(BuildError::MissingField("href"))?;
         Ok(Import {
             href,
-            import_choice1: self.import_choice1,
+            include_all: self.include_all,
+            include_controls: self.include_controls,
             exclude_controls: self.exclude_controls,
         })
     }
@@ -10775,9 +11208,106 @@ impl Combine {
         CombineBuilder::new()
     }
 }
+///Directs that controls appear without any grouping structure.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum MergeChoice1 {}
+#[serde(rename_all = "kebab-case")]
+pub struct Flat {}
+/**Builder for [`Flat`].
+
+Construct via [`Flat::builder()`], chain setters, then call [`FlatBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct FlatBuilder {}
+impl FlatBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {}
+    }
+}
+impl Default for FlatBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl FlatBuilder {
+    ///Consume the builder and return a fully constructed [`Flat`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<Flat, BuildError> {
+        Ok(Flat {})
+    }
+}
+impl Flat {
+    /// Return a new builder for this type.
+    pub fn builder() -> FlatBuilder {
+        FlatBuilder::new()
+    }
+}
+///Provides an alternate grouping structure that selected controls will be placed in.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct Custom {
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub groups: Vec<Group>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub insert_controls: Vec<InsertControls>,
+}
+/**Builder for [`Custom`].
+
+Construct via [`Custom::builder()`], chain setters, then call [`CustomBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct CustomBuilder {
+    groups: Vec<Group>,
+    insert_controls: Vec<InsertControls>,
+}
+impl CustomBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            groups: Vec::new(),
+            insert_controls: Vec::new(),
+        }
+    }
+}
+impl Default for CustomBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl CustomBuilder {
+    ///Append one entry to the `groups` collection.
+    pub fn groups(mut self, v: impl Into<Group>) -> Self {
+        self.groups.push(v.into());
+        self
+    }
+    ///Append one entry to the `insert-controls` collection.
+    pub fn insert_controls(mut self, v: impl Into<InsertControls>) -> Self {
+        self.insert_controls.push(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`Custom`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<Custom, BuildError> {
+        Ok(Custom {
+            groups: self.groups,
+            insert_controls: self.insert_controls,
+        })
+    }
+}
+impl Custom {
+    /// Return a new builder for this type.
+    pub fn builder() -> CustomBuilder {
+        CustomBuilder::new()
+    }
+}
 ///Provides structuring directives that instruct how controls are organized after profile resolution.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -10785,8 +11315,15 @@ pub struct Merge {
     ///A Combine element defines how to resolve duplicate instances of the same control (e.g., controls with the same ID).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub combine: Option<Combine>,
+    ///Directs that controls appear without any grouping structure.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub merge_choice1: Option<MergeChoice1>,
+    pub flat: Option<Flat>,
+    ///Indicates that the controls selected should retain their original grouping as defined in the import source.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub as_is: Option<bool>,
+    ///Provides an alternate grouping structure that selected controls will be placed in.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub custom: Option<Custom>,
 }
 /**Builder for [`Merge`].
 
@@ -10795,14 +11332,18 @@ Construct via [`Merge::builder()`], chain setters, then call [`MergeBuilder::bui
 #[derive(Debug)]
 pub struct MergeBuilder {
     combine: Option<Combine>,
-    merge_choice1: Option<MergeChoice1>,
+    flat: Option<Flat>,
+    as_is: Option<bool>,
+    custom: Option<Custom>,
 }
 impl MergeBuilder {
     /// Create an empty builder with all fields unset.
     pub fn new() -> Self {
         Self {
             combine: None,
-            merge_choice1: None,
+            flat: None,
+            as_is: None,
+            custom: None,
         }
     }
 }
@@ -10817,9 +11358,19 @@ impl MergeBuilder {
         self.combine = Some(v.into());
         self
     }
-    ///Set the `merge_choice1` field.
-    pub fn merge_choice1(mut self, v: impl Into<MergeChoice1>) -> Self {
-        self.merge_choice1 = Some(v.into());
+    ///Set the `flat` field.
+    pub fn flat(mut self, v: impl Into<Flat>) -> Self {
+        self.flat = Some(v.into());
+        self
+    }
+    ///Set the `as-is` field.
+    pub fn as_is(mut self, v: impl Into<bool>) -> Self {
+        self.as_is = Some(v.into());
+        self
+    }
+    ///Set the `custom` field.
+    pub fn custom(mut self, v: impl Into<Custom>) -> Self {
+        self.custom = Some(v.into());
         self
     }
     ///Consume the builder and return a fully constructed [`Merge`].
@@ -10830,7 +11381,9 @@ impl MergeBuilder {
     pub fn build(self) -> ::core::result::Result<Merge, BuildError> {
         Ok(Merge {
             combine: self.combine,
-            merge_choice1: self.merge_choice1,
+            flat: self.flat,
+            as_is: self.as_is,
+            custom: self.custom,
         })
     }
 }
@@ -10840,6 +11393,168 @@ impl Merge {
         MergeBuilder::new()
     }
 }
+///A parameter setting, to be propagated to points of insertion.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct ModifySetParameter {
+    ///An identifier for the parameter.
+    pub param_id: String,
+    ///A textual label that provides a characterization of the parameter.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub class: Option<String>,
+    ///**(deprecated)** Another parameter invoking this one. This construct has been deprecated and should not be used.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub depends_on: Option<String>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub props: Vec<Property>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<Link>,
+    ///A short, placeholder name for the parameter, which can be used as a substitute for a value if no value is assigned.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub label: Option<crate::primitives::MarkupLine>,
+    ///Describes the purpose and use of a parameter.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub usage: Option<crate::primitives::MarkupMultiline>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub constraints: Vec<ParameterConstraint>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub guidelines: Vec<ParameterGuideline>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub values: Vec<String>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub select: Option<ParameterSelection>,
+}
+/**Builder for [`ModifySetParameter`].
+
+Construct via [`ModifySetParameter::builder()`], chain setters, then call [`ModifySetParameterBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct ModifySetParameterBuilder {
+    param_id: Option<String>,
+    class: Option<String>,
+    depends_on: Option<String>,
+    props: Vec<Property>,
+    links: Vec<Link>,
+    label: Option<crate::primitives::MarkupLine>,
+    usage: Option<crate::primitives::MarkupMultiline>,
+    constraints: Vec<ParameterConstraint>,
+    guidelines: Vec<ParameterGuideline>,
+    values: Vec<String>,
+    select: Option<ParameterSelection>,
+}
+impl ModifySetParameterBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            param_id: None,
+            class: None,
+            depends_on: None,
+            props: Vec::new(),
+            links: Vec::new(),
+            label: None,
+            usage: None,
+            constraints: Vec::new(),
+            guidelines: Vec::new(),
+            values: Vec::new(),
+            select: None,
+        }
+    }
+}
+impl Default for ModifySetParameterBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl ModifySetParameterBuilder {
+    ///Set the `param-id` field.
+    pub fn param_id(mut self, v: impl Into<String>) -> Self {
+        self.param_id = Some(v.into());
+        self
+    }
+    ///Set the `class` field.
+    pub fn class(mut self, v: impl Into<String>) -> Self {
+        self.class = Some(v.into());
+        self
+    }
+    ///Set the `depends-on` field.
+    pub fn depends_on(mut self, v: impl Into<String>) -> Self {
+        self.depends_on = Some(v.into());
+        self
+    }
+    ///Append one entry to the `props` collection.
+    pub fn props(mut self, v: impl Into<Property>) -> Self {
+        self.props.push(v.into());
+        self
+    }
+    ///Append one entry to the `links` collection.
+    pub fn links(mut self, v: impl Into<Link>) -> Self {
+        self.links.push(v.into());
+        self
+    }
+    ///Set the `label` field.
+    pub fn label(mut self, v: impl Into<crate::primitives::MarkupLine>) -> Self {
+        self.label = Some(v.into());
+        self
+    }
+    ///Set the `usage` field.
+    pub fn usage(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.usage = Some(v.into());
+        self
+    }
+    ///Append one entry to the `constraints` collection.
+    pub fn constraints(mut self, v: impl Into<ParameterConstraint>) -> Self {
+        self.constraints.push(v.into());
+        self
+    }
+    ///Append one entry to the `guidelines` collection.
+    pub fn guidelines(mut self, v: impl Into<ParameterGuideline>) -> Self {
+        self.guidelines.push(v.into());
+        self
+    }
+    ///Append one entry to the `values` collection.
+    pub fn values(mut self, v: impl Into<String>) -> Self {
+        self.values.push(v.into());
+        self
+    }
+    ///Set the `select` field.
+    pub fn select(mut self, v: impl Into<ParameterSelection>) -> Self {
+        self.select = Some(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`ModifySetParameter`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<ModifySetParameter, BuildError> {
+        let param_id = self.param_id.ok_or(BuildError::MissingField("param-id"))?;
+        Ok(ModifySetParameter {
+            param_id,
+            class: self.class,
+            depends_on: self.depends_on,
+            props: self.props,
+            links: self.links,
+            label: self.label,
+            usage: self.usage,
+            constraints: self.constraints,
+            guidelines: self.guidelines,
+            values: self.values,
+            select: self.select,
+        })
+    }
+}
+impl ModifySetParameter {
+    /// Return a new builder for this type.
+    pub fn builder() -> ModifySetParameterBuilder {
+        ModifySetParameterBuilder::new()
+    }
+}
 ///Specifies objects to be removed from a control based on specific aspects of the object that must all match.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -10847,16 +11562,16 @@ pub struct Remove {
     ///Identify items remove by matching their assigned name.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub by_name: Option<String>,
-    ///Identify items to remove by matching theirclass.
+    ///Identify items to remove by matching their class.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub by_class: Option<String>,
-    ///Identify items to remove indicated by theirid.
+    ///Identify items to remove indicated by their id.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub by_id: Option<String>,
-    ///Identify items to remove by the name of the item's information object name, e.g.proporlink.
+    ///Identify items to remove by the name of the item's information object name, e.g. prop or link.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub by_item_name: Option<String>,
-    ///Identify items to remove by the item'sns, which is the namespace associated with apart, orprop.
+    ///Identify items to remove by the item's ns, which is the namespace associated with a part, or prop.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub by_ns: Option<url::Url>,
     ///
@@ -11022,22 +11737,22 @@ impl AddBuilder {
         self.title = Some(v.into());
         self
     }
-    ///Set the `params` field.
+    ///Append one entry to the `params` collection.
     pub fn params(mut self, v: impl Into<Parameter>) -> Self {
         self.params.push(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `parts` field.
+    ///Append one entry to the `parts` collection.
     pub fn parts(mut self, v: impl Into<Part>) -> Self {
         self.parts.push(v.into());
         self
@@ -11073,10 +11788,10 @@ pub struct Alter {
     pub control_id: String,
     ///Specifies objects to be removed from a control based on specific aspects of the object that must all match.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub remove: Vec<Remove>,
+    pub removes: Vec<Remove>,
     ///Specifies contents to be added into controls, in resolution.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub add: Vec<Add>,
+    pub adds: Vec<Add>,
 }
 /**Builder for [`Alter`].
 
@@ -11085,16 +11800,16 @@ Construct via [`Alter::builder()`], chain setters, then call [`AlterBuilder::bui
 #[derive(Debug)]
 pub struct AlterBuilder {
     control_id: Option<String>,
-    remove: Vec<Remove>,
-    add: Vec<Add>,
+    removes: Vec<Remove>,
+    adds: Vec<Add>,
 }
 impl AlterBuilder {
     /// Create an empty builder with all fields unset.
     pub fn new() -> Self {
         Self {
             control_id: None,
-            remove: Vec::new(),
-            add: Vec::new(),
+            removes: Vec::new(),
+            adds: Vec::new(),
         }
     }
 }
@@ -11109,14 +11824,14 @@ impl AlterBuilder {
         self.control_id = Some(v.into());
         self
     }
-    ///Set the `remove` field.
-    pub fn remove(mut self, v: impl Into<Remove>) -> Self {
-        self.remove.push(v.into());
+    ///Append one entry to the `removes` collection.
+    pub fn removes(mut self, v: impl Into<Remove>) -> Self {
+        self.removes.push(v.into());
         self
     }
-    ///Set the `add` field.
-    pub fn add(mut self, v: impl Into<Add>) -> Self {
-        self.add.push(v.into());
+    ///Append one entry to the `adds` collection.
+    pub fn adds(mut self, v: impl Into<Add>) -> Self {
+        self.adds.push(v.into());
         self
     }
     ///Consume the builder and return a fully constructed [`Alter`].
@@ -11127,11 +11842,11 @@ impl AlterBuilder {
     pub fn build(self) -> ::core::result::Result<Alter, BuildError> {
         let control_id = self
             .control_id
-            .ok_or_else(|| BuildError::MissingField("required field `control-id` not set"))?;
+            .ok_or(BuildError::MissingField("control-id"))?;
         Ok(Alter {
             control_id,
-            remove: self.remove,
-            add: self.add,
+            removes: self.removes,
+            adds: self.adds,
         })
     }
 }
@@ -11147,10 +11862,10 @@ impl Alter {
 pub struct Modify {
     ///A parameter setting, to be propagated to points of insertion.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub set_parameter: Vec<SetParameter>,
+    pub set_parameters: Vec<ModifySetParameter>,
     ///Specifies changes to be made to an included control when a profile is resolved.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub alter: Vec<Alter>,
+    pub alters: Vec<Alter>,
 }
 /**Builder for [`Modify`].
 
@@ -11158,15 +11873,15 @@ Construct via [`Modify::builder()`], chain setters, then call [`ModifyBuilder::b
 #[must_use]
 #[derive(Debug)]
 pub struct ModifyBuilder {
-    set_parameter: Vec<SetParameter>,
-    alter: Vec<Alter>,
+    set_parameters: Vec<ModifySetParameter>,
+    alters: Vec<Alter>,
 }
 impl ModifyBuilder {
     /// Create an empty builder with all fields unset.
     pub fn new() -> Self {
         Self {
-            set_parameter: Vec::new(),
-            alter: Vec::new(),
+            set_parameters: Vec::new(),
+            alters: Vec::new(),
         }
     }
 }
@@ -11176,14 +11891,14 @@ impl Default for ModifyBuilder {
     }
 }
 impl ModifyBuilder {
-    ///Set the `set-parameter` field.
-    pub fn set_parameter(mut self, v: impl Into<SetParameter>) -> Self {
-        self.set_parameter.push(v.into());
+    ///Append one entry to the `set-parameters` collection.
+    pub fn set_parameters(mut self, v: impl Into<ModifySetParameter>) -> Self {
+        self.set_parameters.push(v.into());
         self
     }
-    ///Set the `alter` field.
-    pub fn alter(mut self, v: impl Into<Alter>) -> Self {
-        self.alter.push(v.into());
+    ///Append one entry to the `alters` collection.
+    pub fn alters(mut self, v: impl Into<Alter>) -> Self {
+        self.alters.push(v.into());
         self
     }
     ///Consume the builder and return a fully constructed [`Modify`].
@@ -11193,8 +11908,8 @@ impl ModifyBuilder {
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Modify, BuildError> {
         Ok(Modify {
-            set_parameter: self.set_parameter,
-            alter: self.alter,
+            set_parameters: self.set_parameters,
+            alters: self.alters,
         })
     }
 }
@@ -11204,12 +11919,6 @@ impl Modify {
         ModifyBuilder::new()
     }
 }
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum InsertControlsChoice1 {
-    IncludeAll(IncludeAll),
-    SelectControlById(Vec<SelectControlById>),
-}
 ///Specifies which controls to use in the containing context.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -11217,8 +11926,12 @@ pub struct InsertControls {
     ///A designation of how a selection of controls in a profile is to be ordered.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub order: Option<String>,
+    ///
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub insert_controls_choice1: Option<InsertControlsChoice1>,
+    pub include_all: Option<IncludeAll>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub include_controls: Vec<SelectControlById>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub exclude_controls: Vec<SelectControlById>,
@@ -11230,7 +11943,8 @@ Construct via [`InsertControls::builder()`], chain setters, then call [`InsertCo
 #[derive(Debug)]
 pub struct InsertControlsBuilder {
     order: Option<String>,
-    insert_controls_choice1: Option<InsertControlsChoice1>,
+    include_all: Option<IncludeAll>,
+    include_controls: Vec<SelectControlById>,
     exclude_controls: Vec<SelectControlById>,
 }
 impl InsertControlsBuilder {
@@ -11238,7 +11952,8 @@ impl InsertControlsBuilder {
     pub fn new() -> Self {
         Self {
             order: None,
-            insert_controls_choice1: None,
+            include_all: None,
+            include_controls: Vec::new(),
             exclude_controls: Vec::new(),
         }
     }
@@ -11254,12 +11969,17 @@ impl InsertControlsBuilder {
         self.order = Some(v.into());
         self
     }
-    ///Set the `insert_controls_choice1` field.
-    pub fn insert_controls_choice1(mut self, v: impl Into<InsertControlsChoice1>) -> Self {
-        self.insert_controls_choice1 = Some(v.into());
+    ///Set the `include-all` field.
+    pub fn include_all(mut self, v: impl Into<IncludeAll>) -> Self {
+        self.include_all = Some(v.into());
         self
     }
-    ///Set the `exclude-controls` field.
+    ///Append one entry to the `include-controls` collection.
+    pub fn include_controls(mut self, v: impl Into<SelectControlById>) -> Self {
+        self.include_controls.push(v.into());
+        self
+    }
+    ///Append one entry to the `exclude-controls` collection.
     pub fn exclude_controls(mut self, v: impl Into<SelectControlById>) -> Self {
         self.exclude_controls.push(v.into());
         self
@@ -11272,7 +11992,8 @@ impl InsertControlsBuilder {
     pub fn build(self) -> ::core::result::Result<InsertControls, BuildError> {
         Ok(InsertControls {
             order: self.order,
-            insert_controls_choice1: self.insert_controls_choice1,
+            include_all: self.include_all,
+            include_controls: self.include_controls,
             exclude_controls: self.exclude_controls,
         })
     }
@@ -11346,17 +12067,17 @@ impl ComponentDefinitionBuilder {
         self.metadata = Some(v.into());
         self
     }
-    ///Set the `import-component-definitions` field.
+    ///Append one entry to the `import-component-definitions` collection.
     pub fn import_component_definitions(mut self, v: impl Into<ImportComponentDefinition>) -> Self {
         self.import_component_definitions.push(v.into());
         self
     }
-    ///Set the `components` field.
+    ///Append one entry to the `components` collection.
     pub fn components(mut self, v: impl Into<DefinedComponent>) -> Self {
         self.components.push(v.into());
         self
     }
-    ///Set the `capabilities` field.
+    ///Append one entry to the `capabilities` collection.
     pub fn capabilities(mut self, v: impl Into<Capability>) -> Self {
         self.capabilities.push(v.into());
         self
@@ -11372,12 +12093,8 @@ impl ComponentDefinitionBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<ComponentDefinition, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let metadata = self
-            .metadata
-            .ok_or_else(|| BuildError::MissingField("required field `metadata` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let metadata = self.metadata.ok_or(BuildError::MissingField("metadata"))?;
         Ok(ComponentDefinition {
             uuid,
             metadata,
@@ -11444,9 +12161,7 @@ impl ImportComponentDefinitionBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<ImportComponentDefinition, BuildError> {
-        let href = self
-            .href
-            .ok_or_else(|| BuildError::MissingField("required field `href` not set"))?;
+        let href = self.href.ok_or(BuildError::MissingField("href"))?;
         Ok(ImportComponentDefinition {
             href,
             remarks: self.remarks,
@@ -11465,6 +12180,9 @@ impl ImportComponentDefinition {
 pub struct DefinedComponent {
     ///Provides a globally unique means to identify a given component.
     pub uuid: uuid::Uuid,
+    ///
+    #[serde(rename = "type")]
+    pub type_: String,
     ///A human readable name for the component.
     pub title: crate::primitives::MarkupLine,
     ///A description of the component, including information about its function.
@@ -11498,6 +12216,7 @@ Construct via [`DefinedComponent::builder()`], chain setters, then call [`Define
 #[derive(Debug)]
 pub struct DefinedComponentBuilder {
     uuid: Option<uuid::Uuid>,
+    type_: Option<String>,
     title: Option<crate::primitives::MarkupLine>,
     description: Option<crate::primitives::MarkupMultiline>,
     purpose: Option<crate::primitives::MarkupLine>,
@@ -11513,6 +12232,7 @@ impl DefinedComponentBuilder {
     pub fn new() -> Self {
         Self {
             uuid: None,
+            type_: None,
             title: None,
             description: None,
             purpose: None,
@@ -11536,6 +12256,11 @@ impl DefinedComponentBuilder {
         self.uuid = Some(v.into());
         self
     }
+    ///Set the `type` field.
+    pub fn type_(mut self, v: impl Into<String>) -> Self {
+        self.type_ = Some(v.into());
+        self
+    }
     ///Set the `title` field.
     pub fn title(mut self, v: impl Into<crate::primitives::MarkupLine>) -> Self {
         self.title = Some(v.into());
@@ -11551,27 +12276,27 @@ impl DefinedComponentBuilder {
         self.purpose = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `responsible-roles` field.
+    ///Append one entry to the `responsible-roles` collection.
     pub fn responsible_roles(mut self, v: impl Into<ResponsibleRole>) -> Self {
         self.responsible_roles.push(v.into());
         self
     }
-    ///Set the `protocols` field.
+    ///Append one entry to the `protocols` collection.
     pub fn protocols(mut self, v: impl Into<Protocol>) -> Self {
         self.protocols.push(v.into());
         self
     }
-    ///Set the `control-implementations` field.
+    ///Append one entry to the `control-implementations` collection.
     pub fn control_implementations(mut self, v: impl Into<ControlImplementation>) -> Self {
         self.control_implementations.push(v.into());
         self
@@ -11587,17 +12312,15 @@ impl DefinedComponentBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<DefinedComponent, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let title = self
-            .title
-            .ok_or_else(|| BuildError::MissingField("required field `title` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let type_ = self.type_.ok_or(BuildError::MissingField("type"))?;
+        let title = self.title.ok_or(BuildError::MissingField("title"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(DefinedComponent {
             uuid,
+            type_,
             title,
             description,
             purpose: self.purpose,
@@ -11693,22 +12416,22 @@ impl CapabilityBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `incorporates-components` field.
+    ///Append one entry to the `incorporates-components` collection.
     pub fn incorporates_components(mut self, v: impl Into<IncorporatesComponent>) -> Self {
         self.incorporates_components.push(v.into());
         self
     }
-    ///Set the `control-implementations` field.
+    ///Append one entry to the `control-implementations` collection.
     pub fn control_implementations(mut self, v: impl Into<ControlImplementation>) -> Self {
         self.control_implementations.push(v.into());
         self
@@ -11724,15 +12447,11 @@ impl CapabilityBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Capability, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let name = self
-            .name
-            .ok_or_else(|| BuildError::MissingField("required field `name` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let name = self.name.ok_or(BuildError::MissingField("name"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(Capability {
             uuid,
             name,
@@ -11755,7 +12474,7 @@ impl Capability {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct IncorporatesComponent {
-    ///Amachine-orientedidentifier reference to acomponent.
+    ///A machine-oriented identifier reference to a component.
     pub component_uuid: uuid::Uuid,
     ///A description of the component, including information about its function.
     pub description: crate::primitives::MarkupMultiline,
@@ -11802,10 +12521,10 @@ impl IncorporatesComponentBuilder {
     pub fn build(self) -> ::core::result::Result<IncorporatesComponent, BuildError> {
         let component_uuid = self
             .component_uuid
-            .ok_or_else(|| BuildError::MissingField("required field `component-uuid` not set"))?;
+            .ok_or(BuildError::MissingField("component-uuid"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(IncorporatesComponent {
             component_uuid,
             description,
@@ -11890,22 +12609,22 @@ impl ControlImplementationBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `set-parameters` field.
+    ///Append one entry to the `set-parameters` collection.
     pub fn set_parameters(mut self, v: impl Into<SetParameter>) -> Self {
         self.set_parameters.push(v.into());
         self
     }
-    ///Set the `implemented-requirements` field.
+    ///Append one entry to the `implemented-requirements` collection.
     pub fn implemented_requirements(mut self, v: impl Into<ImplementedRequirement>) -> Self {
         self.implemented_requirements.push(v.into());
         self
@@ -11916,15 +12635,11 @@ impl ControlImplementationBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<ControlImplementation, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let source = self
-            .source
-            .ok_or_else(|| BuildError::MissingField("required field `source` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let source = self.source.ok_or(BuildError::MissingField("source"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(ControlImplementation {
             uuid,
             source,
@@ -12024,27 +12739,27 @@ impl ImplementedRequirementBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `set-parameters` field.
+    ///Append one entry to the `set-parameters` collection.
     pub fn set_parameters(mut self, v: impl Into<SetParameter>) -> Self {
         self.set_parameters.push(v.into());
         self
     }
-    ///Set the `responsible-roles` field.
+    ///Append one entry to the `responsible-roles` collection.
     pub fn responsible_roles(mut self, v: impl Into<ResponsibleRole>) -> Self {
         self.responsible_roles.push(v.into());
         self
     }
-    ///Set the `statements` field.
+    ///Append one entry to the `statements` collection.
     pub fn statements(mut self, v: impl Into<Statement>) -> Self {
         self.statements.push(v.into());
         self
@@ -12060,15 +12775,13 @@ impl ImplementedRequirementBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<ImplementedRequirement, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         let control_id = self
             .control_id
-            .ok_or_else(|| BuildError::MissingField("required field `control-id` not set"))?;
+            .ok_or(BuildError::MissingField("control-id"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(ImplementedRequirement {
             uuid,
             control_id,
@@ -12092,7 +12805,9 @@ impl ImplementedRequirement {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Statement {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this control statement elsewhere inthis or other OSCAL instances. TheUUIDof thecontrol statementin the source OSCAL instance is sufficient to reference the data item locally or globally (e.g., in an imported OSCAL instance).
+    ///
+    pub statement_id: String,
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this control statement elsewhere in this or other OSCAL instances. The UUID of the control statement in the source OSCAL instance is sufficient to reference the data item locally or globally (e.g., in an imported OSCAL instance).
     pub uuid: uuid::Uuid,
     ///A summary of how the containing control statement is implemented by the component or capability.
     pub description: crate::primitives::MarkupMultiline,
@@ -12115,6 +12830,7 @@ Construct via [`Statement::builder()`], chain setters, then call [`StatementBuil
 #[must_use]
 #[derive(Debug)]
 pub struct StatementBuilder {
+    statement_id: Option<String>,
     uuid: Option<uuid::Uuid>,
     description: Option<crate::primitives::MarkupMultiline>,
     props: Vec<Property>,
@@ -12126,6 +12842,7 @@ impl StatementBuilder {
     /// Create an empty builder with all fields unset.
     pub fn new() -> Self {
         Self {
+            statement_id: None,
             uuid: None,
             description: None,
             props: Vec::new(),
@@ -12141,6 +12858,11 @@ impl Default for StatementBuilder {
     }
 }
 impl StatementBuilder {
+    ///Set the `statement-id` field.
+    pub fn statement_id(mut self, v: impl Into<String>) -> Self {
+        self.statement_id = Some(v.into());
+        self
+    }
     ///Set the `uuid` field.
     pub fn uuid(mut self, v: impl Into<uuid::Uuid>) -> Self {
         self.uuid = Some(v.into());
@@ -12151,17 +12873,17 @@ impl StatementBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `responsible-roles` field.
+    ///Append one entry to the `responsible-roles` collection.
     pub fn responsible_roles(mut self, v: impl Into<ResponsibleRole>) -> Self {
         self.responsible_roles.push(v.into());
         self
@@ -12177,13 +12899,15 @@ impl StatementBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Statement, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let statement_id = self
+            .statement_id
+            .ok_or(BuildError::MissingField("statement-id"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(Statement {
+            statement_id,
             uuid,
             description,
             props: self.props,
@@ -12203,7 +12927,7 @@ impl Statement {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct SystemSecurityPlan {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this system security plan (SSP) elsewhere inthis or other OSCAL instances. The locally definedUUIDof theSSPcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance).This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this system security plan (SSP) elsewhere in this or other OSCAL instances. The locally defined UUID of the SSP can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance).This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///
     pub metadata: Metadata,
@@ -12214,7 +12938,7 @@ pub struct SystemSecurityPlan {
     ///
     pub system_implementation: SystemImplementation,
     ///
-    pub control_implementation: ControlImplementation,
+    pub control_implementation: SspControlImplementation,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
     pub back_matter: Option<BackMatter>,
@@ -12230,7 +12954,7 @@ pub struct SystemSecurityPlanBuilder {
     import_profile: Option<ImportProfile>,
     system_characteristics: Option<SystemCharacteristics>,
     system_implementation: Option<SystemImplementation>,
-    control_implementation: Option<ControlImplementation>,
+    control_implementation: Option<SspControlImplementation>,
     back_matter: Option<BackMatter>,
 }
 impl SystemSecurityPlanBuilder {
@@ -12279,7 +13003,7 @@ impl SystemSecurityPlanBuilder {
         self
     }
     ///Set the `control-implementation` field.
-    pub fn control_implementation(mut self, v: impl Into<ControlImplementation>) -> Self {
+    pub fn control_implementation(mut self, v: impl Into<SspControlImplementation>) -> Self {
         self.control_implementation = Some(v.into());
         self
     }
@@ -12294,24 +13018,20 @@ impl SystemSecurityPlanBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<SystemSecurityPlan, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let metadata = self
-            .metadata
-            .ok_or_else(|| BuildError::MissingField("required field `metadata` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let metadata = self.metadata.ok_or(BuildError::MissingField("metadata"))?;
         let import_profile = self
             .import_profile
-            .ok_or_else(|| BuildError::MissingField("required field `import-profile` not set"))?;
-        let system_characteristics = self.system_characteristics.ok_or_else(|| {
-            BuildError::MissingField("required field `system-characteristics` not set")
-        })?;
-        let system_implementation = self.system_implementation.ok_or_else(|| {
-            BuildError::MissingField("required field `system-implementation` not set")
-        })?;
-        let control_implementation = self.control_implementation.ok_or_else(|| {
-            BuildError::MissingField("required field `control-implementation` not set")
-        })?;
+            .ok_or(BuildError::MissingField("import-profile"))?;
+        let system_characteristics = self
+            .system_characteristics
+            .ok_or(BuildError::MissingField("system-characteristics"))?;
+        let system_implementation = self
+            .system_implementation
+            .ok_or(BuildError::MissingField("system-implementation"))?;
+        let control_implementation = self
+            .control_implementation
+            .ok_or(BuildError::MissingField("control-implementation"))?;
         Ok(SystemSecurityPlan {
             uuid,
             metadata,
@@ -12379,9 +13099,7 @@ impl ImportProfileBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<ImportProfile, BuildError> {
-        let href = self
-            .href
-            .ok_or_else(|| BuildError::MissingField("required field `href` not set"))?;
+        let href = self.href.ok_or(BuildError::MissingField("href"))?;
         Ok(ImportProfile {
             href,
             remarks: self.remarks,
@@ -12417,7 +13135,7 @@ pub struct SystemCharacteristics {
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
     pub date_authorized: Option<chrono::NaiveDate>,
-    ///The overall information system sensitivity categorization, such as defined byFIPS-199.
+    ///The overall information system sensitivity categorization, such as defined by FIPS-199.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub security_sensitivity_level: Option<String>,
     ///
@@ -12494,7 +13212,7 @@ impl Default for SystemCharacteristicsBuilder {
     }
 }
 impl SystemCharacteristicsBuilder {
-    ///Set the `system-ids` field.
+    ///Append one entry to the `system-ids` collection.
     pub fn system_ids(mut self, v: impl Into<SystemId>) -> Self {
         self.system_ids.push(v.into());
         self
@@ -12514,12 +13232,12 @@ impl SystemCharacteristicsBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -12564,7 +13282,7 @@ impl SystemCharacteristicsBuilder {
         self.data_flow = Some(v.into());
         self
     }
-    ///Set the `responsible-parties` field.
+    ///Append one entry to the `responsible-parties` collection.
     pub fn responsible_parties(mut self, v: impl Into<ResponsibleParty>) -> Self {
         self.responsible_parties.push(v.into());
         self
@@ -12582,19 +13300,17 @@ impl SystemCharacteristicsBuilder {
     pub fn build(self) -> ::core::result::Result<SystemCharacteristics, BuildError> {
         let system_name = self
             .system_name
-            .ok_or_else(|| BuildError::MissingField("required field `system-name` not set"))?;
+            .ok_or(BuildError::MissingField("system-name"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
-        let system_information = self.system_information.ok_or_else(|| {
-            BuildError::MissingField("required field `system-information` not set")
-        })?;
-        let status = self
-            .status
-            .ok_or_else(|| BuildError::MissingField("required field `status` not set"))?;
-        let authorization_boundary = self.authorization_boundary.ok_or_else(|| {
-            BuildError::MissingField("required field `authorization-boundary` not set")
-        })?;
+            .ok_or(BuildError::MissingField("description"))?;
+        let system_information = self
+            .system_information
+            .ok_or(BuildError::MissingField("system-information"))?;
+        let status = self.status.ok_or(BuildError::MissingField("status"))?;
+        let authorization_boundary = self
+            .authorization_boundary
+            .ok_or(BuildError::MissingField("authorization-boundary"))?;
         Ok(SystemCharacteristics {
             system_ids: self.system_ids,
             system_name,
@@ -12621,15 +13337,15 @@ impl SystemCharacteristics {
         SystemCharacteristicsBuilder::new()
     }
 }
-///A set of information type identifiers qualified by the given identificationsystemused, such as NIST SP 800-60.
+///A set of information type identifiers qualified by the given identification system used, such as NIST SP 800-60.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Categorization {
     ///Specifies the information type identification system used.
     pub system: url::Url,
-    ///Ahuman-oriented,globally uniqueidentifier qualified by the given identificationsystemused, such as NIST SP 800-60. This identifier hascross-instancescope and can be used to reference this system elsewhere inthis or other OSCAL instances. This id should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A human-oriented, globally unique identifier qualified by the given identification system used, such as NIST SP 800-60. This identifier has cross-instance scope and can be used to reference this system elsewhere in this or other OSCAL instances. This id should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub information_type_id: Vec<String>,
+    pub information_type_ids: Vec<String>,
 }
 /**Builder for [`Categorization`].
 
@@ -12638,14 +13354,14 @@ Construct via [`Categorization::builder()`], chain setters, then call [`Categori
 #[derive(Debug)]
 pub struct CategorizationBuilder {
     system: Option<url::Url>,
-    information_type_id: Vec<String>,
+    information_type_ids: Vec<String>,
 }
 impl CategorizationBuilder {
     /// Create an empty builder with all fields unset.
     pub fn new() -> Self {
         Self {
             system: None,
-            information_type_id: Vec::new(),
+            information_type_ids: Vec::new(),
         }
     }
 }
@@ -12660,9 +13376,9 @@ impl CategorizationBuilder {
         self.system = Some(v.into());
         self
     }
-    ///Set the `information-type-id` field.
-    pub fn information_type_id(mut self, v: impl Into<String>) -> Self {
-        self.information_type_id.push(v.into());
+    ///Append one entry to the `information-type-ids` collection.
+    pub fn information_type_ids(mut self, v: impl Into<String>) -> Self {
+        self.information_type_ids.push(v.into());
         self
     }
     ///Consume the builder and return a fully constructed [`Categorization`].
@@ -12671,12 +13387,10 @@ impl CategorizationBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Categorization, BuildError> {
-        let system = self
-            .system
-            .ok_or_else(|| BuildError::MissingField("required field `system` not set"))?;
+        let system = self.system.ok_or(BuildError::MissingField("system"))?;
         Ok(Categorization {
             system,
-            information_type_id: self.information_type_id,
+            information_type_ids: self.information_type_ids,
         })
     }
 }
@@ -12686,20 +13400,20 @@ impl Categorization {
         CategorizationBuilder::new()
     }
 }
-///Contains details about one information type that is stored, processed, or transmitted by the system, such as privacy information, and those defined inNIST SP 800-60.
+///Contains details about one information type that is stored, processed, or transmitted by the system, such as privacy information, and those defined in NIST SP 800-60.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct InformationType {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this information type elsewhere inthis or other OSCAL instances. The locally definedUUIDof theinformation typecan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this information type elsewhere in this or other OSCAL instances. The locally defined UUID of the information type can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub uuid: Option<uuid::Uuid>,
     ///A human readable name for the information type. This title should be meaningful within the context of the system.
     pub title: crate::primitives::MarkupLine,
     ///A summary of how this information type is used within the system.
     pub description: crate::primitives::MarkupMultiline,
-    ///A set of information type identifiers qualified by the given identificationsystemused, such as NIST SP 800-60.
+    ///A set of information type identifiers qualified by the given identification system used, such as NIST SP 800-60.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub categorization: Vec<Categorization>,
+    pub categorizations: Vec<Categorization>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub props: Vec<Property>,
@@ -12725,7 +13439,7 @@ pub struct InformationTypeBuilder {
     uuid: Option<uuid::Uuid>,
     title: Option<crate::primitives::MarkupLine>,
     description: Option<crate::primitives::MarkupMultiline>,
-    categorization: Vec<Categorization>,
+    categorizations: Vec<Categorization>,
     props: Vec<Property>,
     links: Vec<Link>,
     confidentiality_impact: Option<Impact>,
@@ -12739,7 +13453,7 @@ impl InformationTypeBuilder {
             uuid: None,
             title: None,
             description: None,
-            categorization: Vec::new(),
+            categorizations: Vec::new(),
             props: Vec::new(),
             links: Vec::new(),
             confidentiality_impact: None,
@@ -12769,17 +13483,17 @@ impl InformationTypeBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `categorization` field.
-    pub fn categorization(mut self, v: impl Into<Categorization>) -> Self {
-        self.categorization.push(v.into());
+    ///Append one entry to the `categorizations` collection.
+    pub fn categorizations(mut self, v: impl Into<Categorization>) -> Self {
+        self.categorizations.push(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -12805,17 +13519,15 @@ impl InformationTypeBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<InformationType, BuildError> {
-        let title = self
-            .title
-            .ok_or_else(|| BuildError::MissingField("required field `title` not set"))?;
+        let title = self.title.ok_or(BuildError::MissingField("title"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(InformationType {
             uuid: self.uuid,
             title,
             description,
-            categorization: self.categorization,
+            categorizations: self.categorizations,
             props: self.props,
             links: self.links,
             confidentiality_impact: self.confidentiality_impact,
@@ -12830,7 +13542,7 @@ impl InformationType {
         InformationTypeBuilder::new()
     }
 }
-///Contains details about all information types that are stored, processed, or transmitted by the system, such as privacy information, and those defined inNIST SP 800-60.
+///Contains details about all information types that are stored, processed, or transmitted by the system, such as privacy information, and those defined in NIST SP 800-60.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct SystemInformation {
@@ -12840,9 +13552,9 @@ pub struct SystemInformation {
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub links: Vec<Link>,
-    ///Contains details about one information type that is stored, processed, or transmitted by the system, such as privacy information, and those defined inNIST SP 800-60.
+    ///Contains details about one information type that is stored, processed, or transmitted by the system, such as privacy information, and those defined in NIST SP 800-60.
     #[serde(default)]
-    pub information_type: Vec<InformationType>,
+    pub information_types: Vec<InformationType>,
 }
 /**Builder for [`SystemInformation`].
 
@@ -12852,7 +13564,7 @@ Construct via [`SystemInformation::builder()`], chain setters, then call [`Syste
 pub struct SystemInformationBuilder {
     props: Vec<Property>,
     links: Vec<Link>,
-    information_type: Vec<InformationType>,
+    information_types: Vec<InformationType>,
 }
 impl SystemInformationBuilder {
     /// Create an empty builder with all fields unset.
@@ -12860,7 +13572,7 @@ impl SystemInformationBuilder {
         Self {
             props: Vec::new(),
             links: Vec::new(),
-            information_type: Vec::new(),
+            information_types: Vec::new(),
         }
     }
 }
@@ -12870,19 +13582,19 @@ impl Default for SystemInformationBuilder {
     }
 }
 impl SystemInformationBuilder {
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `information-type` field.
-    pub fn information_type(mut self, v: impl Into<InformationType>) -> Self {
-        self.information_type.push(v.into());
+    ///Append one entry to the `information-types` collection.
+    pub fn information_types(mut self, v: impl Into<InformationType>) -> Self {
+        self.information_types.push(v.into());
         self
     }
     ///Consume the builder and return a fully constructed [`SystemInformation`].
@@ -12894,7 +13606,7 @@ impl SystemInformationBuilder {
         Ok(SystemInformation {
             props: self.props,
             links: self.links,
-            information_type: self.information_type,
+            information_types: self.information_types,
         })
     }
 }
@@ -12953,12 +13665,12 @@ impl Default for ImpactBuilder {
     }
 }
 impl ImpactBuilder {
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -12987,9 +13699,7 @@ impl ImpactBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Impact, BuildError> {
-        let base = self
-            .base
-            .ok_or_else(|| BuildError::MissingField("required field `base` not set"))?;
+        let base = self.base.ok_or(BuildError::MissingField("base"))?;
         Ok(Impact {
             props: self.props,
             links: self.links,
@@ -13004,27 +13714,6 @@ impl Impact {
     pub fn builder() -> ImpactBuilder {
         ImpactBuilder::new()
     }
-}
-///The prescribed base (Confidentiality, Integrity, or Availability) security impact level.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub struct Base {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<String>,
-}
-///The selected (Confidentiality, Integrity, or Availability) security impact level.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub struct Selected {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<String>,
-}
-///If the selected security level is different from the base security level, this contains the justification for the change.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub struct AdjustmentJustification {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<crate::primitives::MarkupMultiline>,
 }
 ///The overall level of expected impact resulting from unauthorized disclosure, modification, or loss of access to information.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -13085,18 +13774,16 @@ impl SecurityImpactLevelBuilder {
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<SecurityImpactLevel, BuildError> {
         let security_objective_confidentiality =
-            self.security_objective_confidentiality.ok_or_else(|| {
-                BuildError::MissingField(
-                    "required field `security-objective-confidentiality` not set",
-                )
-            })?;
-        let security_objective_integrity = self.security_objective_integrity.ok_or_else(|| {
-            BuildError::MissingField("required field `security-objective-integrity` not set")
-        })?;
-        let security_objective_availability =
-            self.security_objective_availability.ok_or_else(|| {
-                BuildError::MissingField("required field `security-objective-availability` not set")
-            })?;
+            self.security_objective_confidentiality
+                .ok_or(BuildError::MissingField(
+                    "security-objective-confidentiality",
+                ))?;
+        let security_objective_integrity = self
+            .security_objective_integrity
+            .ok_or(BuildError::MissingField("security-objective-integrity"))?;
+        let security_objective_availability = self
+            .security_objective_availability
+            .ok_or(BuildError::MissingField("security-objective-availability"))?;
         Ok(SecurityImpactLevel {
             security_objective_confidentiality,
             security_objective_integrity,
@@ -13110,12 +13797,68 @@ impl SecurityImpactLevel {
         SecurityImpactLevelBuilder::new()
     }
 }
-///The date the system received its authorization.
+///Describes the operational status of the system.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub struct DateAuthorized {
-    #[serde(rename = "$value", skip_serializing_if = "Option::is_none")]
-    pub value: Option<chrono::NaiveDate>,
+pub struct Status {
+    ///The current operating status.
+    pub state: String,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remarks: Option<crate::primitives::MarkupMultiline>,
+}
+/**Builder for [`Status`].
+
+Construct via [`Status::builder()`], chain setters, then call [`StatusBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct StatusBuilder {
+    state: Option<String>,
+    remarks: Option<crate::primitives::MarkupMultiline>,
+}
+impl StatusBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            state: None,
+            remarks: None,
+        }
+    }
+}
+impl Default for StatusBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl StatusBuilder {
+    ///Set the `state` field.
+    pub fn state(mut self, v: impl Into<String>) -> Self {
+        self.state = Some(v.into());
+        self
+    }
+    ///Set the `remarks` field.
+    pub fn remarks(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.remarks = Some(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`Status`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<Status, BuildError> {
+        let state = self.state.ok_or(BuildError::MissingField("state"))?;
+        Ok(Status {
+            state,
+            remarks: self.remarks,
+        })
+    }
+}
+impl Status {
+    /// Return a new builder for this type.
+    pub fn builder() -> StatusBuilder {
+        StatusBuilder::new()
+    }
 }
 ///A description of this system's authorization boundary, optionally supplemented by diagrams that illustrate the authorization boundary.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -13171,17 +13914,17 @@ impl AuthorizationBoundaryBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `diagrams` field.
+    ///Append one entry to the `diagrams` collection.
     pub fn diagrams(mut self, v: impl Into<Diagram>) -> Self {
         self.diagrams.push(v.into());
         self
@@ -13199,7 +13942,7 @@ impl AuthorizationBoundaryBuilder {
     pub fn build(self) -> ::core::result::Result<AuthorizationBoundary, BuildError> {
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(AuthorizationBoundary {
             description,
             props: self.props,
@@ -13219,7 +13962,7 @@ impl AuthorizationBoundary {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Diagram {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this diagram elsewhere inthis or other OSCAL instances. The locally definedUUIDof thediagramcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this diagram elsewhere in this or other OSCAL instances. The locally defined UUID of the diagram can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///A summary of the diagram.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -13279,12 +14022,12 @@ impl DiagramBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -13305,9 +14048,7 @@ impl DiagramBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Diagram, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         Ok(Diagram {
             uuid,
             description: self.description,
@@ -13378,17 +14119,17 @@ impl NetworkArchitectureBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `diagrams` field.
+    ///Append one entry to the `diagrams` collection.
     pub fn diagrams(mut self, v: impl Into<Diagram>) -> Self {
         self.diagrams.push(v.into());
         self
@@ -13406,7 +14147,7 @@ impl NetworkArchitectureBuilder {
     pub fn build(self) -> ::core::result::Result<NetworkArchitecture, BuildError> {
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(NetworkArchitecture {
             description,
             props: self.props,
@@ -13476,17 +14217,17 @@ impl DataFlowBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `diagrams` field.
+    ///Append one entry to the `diagrams` collection.
     pub fn diagrams(mut self, v: impl Into<Diagram>) -> Self {
         self.diagrams.push(v.into());
         self
@@ -13504,7 +14245,7 @@ impl DataFlowBuilder {
     pub fn build(self) -> ::core::result::Result<DataFlow, BuildError> {
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(DataFlow {
             description,
             props: self.props,
@@ -13520,11 +14261,11 @@ impl DataFlow {
         DataFlowBuilder::new()
     }
 }
-///A description of another authorized system from which this system inherits capabilities that satisfy security requirements. Another term for this concept is acommon control provider.
+///A description of another authorized system from which this system inherits capabilities that satisfy security requirements. Another term for this concept is a common control provider.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct LeveragedAuthorization {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope and can be used to reference this leveraged authorization elsewhere inthis or other OSCAL instances. The locally definedUUIDof theleveraged authorizationcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope and can be used to reference this leveraged authorization elsewhere in this or other OSCAL instances. The locally defined UUID of the leveraged authorization can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///A human readable name for the leveraged authorization in the context of the system.
     pub title: crate::primitives::MarkupLine,
@@ -13534,7 +14275,7 @@ pub struct LeveragedAuthorization {
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub links: Vec<Link>,
-    ///Amachine-orientedidentifier reference to thepartythat manages the leveraged system.
+    ///A machine-oriented identifier reference to the party that manages the leveraged system.
     pub party_uuid: uuid::Uuid,
     ///
     pub date_authorized: chrono::NaiveDate,
@@ -13586,12 +14327,12 @@ impl LeveragedAuthorizationBuilder {
         self.title = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
@@ -13617,18 +14358,14 @@ impl LeveragedAuthorizationBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<LeveragedAuthorization, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let title = self
-            .title
-            .ok_or_else(|| BuildError::MissingField("required field `title` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let title = self.title.ok_or(BuildError::MissingField("title"))?;
         let party_uuid = self
             .party_uuid
-            .ok_or_else(|| BuildError::MissingField("required field `party-uuid` not set"))?;
+            .ok_or(BuildError::MissingField("party-uuid"))?;
         let date_authorized = self
             .date_authorized
-            .ok_or_else(|| BuildError::MissingField("required field `date-authorized` not set"))?;
+            .ok_or(BuildError::MissingField("date-authorized"))?;
         Ok(LeveragedAuthorization {
             uuid,
             title,
@@ -13656,9 +14393,9 @@ pub struct SystemImplementation {
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub links: Vec<Link>,
-    ///A description of another authorized system from which this system inherits capabilities that satisfy security requirements. Another term for this concept is acommon control provider.
+    ///A description of another authorized system from which this system inherits capabilities that satisfy security requirements. Another term for this concept is a common control provider.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub leveraged_authorization: Vec<LeveragedAuthorization>,
+    pub leveraged_authorizations: Vec<LeveragedAuthorization>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub users: Vec<SystemUser>,
@@ -13680,7 +14417,7 @@ Construct via [`SystemImplementation::builder()`], chain setters, then call [`Sy
 pub struct SystemImplementationBuilder {
     props: Vec<Property>,
     links: Vec<Link>,
-    leveraged_authorization: Vec<LeveragedAuthorization>,
+    leveraged_authorizations: Vec<LeveragedAuthorization>,
     users: Vec<SystemUser>,
     components: Vec<SystemComponent>,
     inventory_items: Vec<InventoryItem>,
@@ -13692,7 +14429,7 @@ impl SystemImplementationBuilder {
         Self {
             props: Vec::new(),
             links: Vec::new(),
-            leveraged_authorization: Vec::new(),
+            leveraged_authorizations: Vec::new(),
             users: Vec::new(),
             components: Vec::new(),
             inventory_items: Vec::new(),
@@ -13706,32 +14443,32 @@ impl Default for SystemImplementationBuilder {
     }
 }
 impl SystemImplementationBuilder {
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `leveraged-authorization` field.
-    pub fn leveraged_authorization(mut self, v: impl Into<LeveragedAuthorization>) -> Self {
-        self.leveraged_authorization.push(v.into());
+    ///Append one entry to the `leveraged-authorizations` collection.
+    pub fn leveraged_authorizations(mut self, v: impl Into<LeveragedAuthorization>) -> Self {
+        self.leveraged_authorizations.push(v.into());
         self
     }
-    ///Set the `users` field.
+    ///Append one entry to the `users` collection.
     pub fn users(mut self, v: impl Into<SystemUser>) -> Self {
         self.users.push(v.into());
         self
     }
-    ///Set the `components` field.
+    ///Append one entry to the `components` collection.
     pub fn components(mut self, v: impl Into<SystemComponent>) -> Self {
         self.components.push(v.into());
         self
     }
-    ///Set the `inventory-items` field.
+    ///Append one entry to the `inventory-items` collection.
     pub fn inventory_items(mut self, v: impl Into<InventoryItem>) -> Self {
         self.inventory_items.push(v.into());
         self
@@ -13750,7 +14487,7 @@ impl SystemImplementationBuilder {
         Ok(SystemImplementation {
             props: self.props,
             links: self.links,
-            leveraged_authorization: self.leveraged_authorization,
+            leveraged_authorizations: self.leveraged_authorizations,
             users: self.users,
             components: self.components,
             inventory_items: self.inventory_items,
@@ -13764,11 +14501,349 @@ impl SystemImplementation {
         SystemImplementationBuilder::new()
     }
 }
+///Describes how the system satisfies a set of controls.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct SspControlImplementation {
+    ///A statement describing important things to know about how this set of control satisfaction documentation is approached.
+    pub description: crate::primitives::MarkupMultiline,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub set_parameters: Vec<SetParameter>,
+    ///
+    #[serde(default)]
+    pub implemented_requirements: Vec<SspImplementedRequirement>,
+}
+/**Builder for [`SspControlImplementation`].
+
+Construct via [`SspControlImplementation::builder()`], chain setters, then call [`SspControlImplementationBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct SspControlImplementationBuilder {
+    description: Option<crate::primitives::MarkupMultiline>,
+    set_parameters: Vec<SetParameter>,
+    implemented_requirements: Vec<SspImplementedRequirement>,
+}
+impl SspControlImplementationBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            description: None,
+            set_parameters: Vec::new(),
+            implemented_requirements: Vec::new(),
+        }
+    }
+}
+impl Default for SspControlImplementationBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl SspControlImplementationBuilder {
+    ///Set the `description` field.
+    pub fn description(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.description = Some(v.into());
+        self
+    }
+    ///Append one entry to the `set-parameters` collection.
+    pub fn set_parameters(mut self, v: impl Into<SetParameter>) -> Self {
+        self.set_parameters.push(v.into());
+        self
+    }
+    ///Append one entry to the `implemented-requirements` collection.
+    pub fn implemented_requirements(mut self, v: impl Into<SspImplementedRequirement>) -> Self {
+        self.implemented_requirements.push(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`SspControlImplementation`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<SspControlImplementation, BuildError> {
+        let description = self
+            .description
+            .ok_or(BuildError::MissingField("description"))?;
+        Ok(SspControlImplementation {
+            description,
+            set_parameters: self.set_parameters,
+            implemented_requirements: self.implemented_requirements,
+        })
+    }
+}
+impl SspControlImplementation {
+    /// Return a new builder for this type.
+    pub fn builder() -> SspControlImplementationBuilder {
+        SspControlImplementationBuilder::new()
+    }
+}
+///Describes how the system satisfies the requirements of an individual control.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct SspImplementedRequirement {
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this control requirement elsewhere in this or other OSCAL instances. The locally defined UUID of the control requirement can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    pub uuid: uuid::Uuid,
+    ///
+    pub control_id: String,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub props: Vec<Property>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<Link>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub set_parameters: Vec<SetParameter>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub responsible_roles: Vec<ResponsibleRole>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub statements: Vec<SspStatement>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub by_components: Vec<ByComponent>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remarks: Option<crate::primitives::MarkupMultiline>,
+}
+/**Builder for [`SspImplementedRequirement`].
+
+Construct via [`SspImplementedRequirement::builder()`], chain setters, then call [`SspImplementedRequirementBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct SspImplementedRequirementBuilder {
+    uuid: Option<uuid::Uuid>,
+    control_id: Option<String>,
+    props: Vec<Property>,
+    links: Vec<Link>,
+    set_parameters: Vec<SetParameter>,
+    responsible_roles: Vec<ResponsibleRole>,
+    statements: Vec<SspStatement>,
+    by_components: Vec<ByComponent>,
+    remarks: Option<crate::primitives::MarkupMultiline>,
+}
+impl SspImplementedRequirementBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            uuid: None,
+            control_id: None,
+            props: Vec::new(),
+            links: Vec::new(),
+            set_parameters: Vec::new(),
+            responsible_roles: Vec::new(),
+            statements: Vec::new(),
+            by_components: Vec::new(),
+            remarks: None,
+        }
+    }
+}
+impl Default for SspImplementedRequirementBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl SspImplementedRequirementBuilder {
+    ///Set the `uuid` field.
+    pub fn uuid(mut self, v: impl Into<uuid::Uuid>) -> Self {
+        self.uuid = Some(v.into());
+        self
+    }
+    ///Set the `control-id` field.
+    pub fn control_id(mut self, v: impl Into<String>) -> Self {
+        self.control_id = Some(v.into());
+        self
+    }
+    ///Append one entry to the `props` collection.
+    pub fn props(mut self, v: impl Into<Property>) -> Self {
+        self.props.push(v.into());
+        self
+    }
+    ///Append one entry to the `links` collection.
+    pub fn links(mut self, v: impl Into<Link>) -> Self {
+        self.links.push(v.into());
+        self
+    }
+    ///Append one entry to the `set-parameters` collection.
+    pub fn set_parameters(mut self, v: impl Into<SetParameter>) -> Self {
+        self.set_parameters.push(v.into());
+        self
+    }
+    ///Append one entry to the `responsible-roles` collection.
+    pub fn responsible_roles(mut self, v: impl Into<ResponsibleRole>) -> Self {
+        self.responsible_roles.push(v.into());
+        self
+    }
+    ///Append one entry to the `statements` collection.
+    pub fn statements(mut self, v: impl Into<SspStatement>) -> Self {
+        self.statements.push(v.into());
+        self
+    }
+    ///Append one entry to the `by-components` collection.
+    pub fn by_components(mut self, v: impl Into<ByComponent>) -> Self {
+        self.by_components.push(v.into());
+        self
+    }
+    ///Set the `remarks` field.
+    pub fn remarks(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.remarks = Some(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`SspImplementedRequirement`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<SspImplementedRequirement, BuildError> {
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let control_id = self
+            .control_id
+            .ok_or(BuildError::MissingField("control-id"))?;
+        Ok(SspImplementedRequirement {
+            uuid,
+            control_id,
+            props: self.props,
+            links: self.links,
+            set_parameters: self.set_parameters,
+            responsible_roles: self.responsible_roles,
+            statements: self.statements,
+            by_components: self.by_components,
+            remarks: self.remarks,
+        })
+    }
+}
+impl SspImplementedRequirement {
+    /// Return a new builder for this type.
+    pub fn builder() -> SspImplementedRequirementBuilder {
+        SspImplementedRequirementBuilder::new()
+    }
+}
+///Identifies which statements within a control are addressed.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct SspStatement {
+    ///
+    pub statement_id: String,
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this control statement elsewhere in this or other OSCAL instances. The UUID of the control statement in the source OSCAL instance is sufficient to reference the data item locally or globally (e.g., in an imported OSCAL instance).
+    pub uuid: uuid::Uuid,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub props: Vec<Property>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<Link>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub responsible_roles: Vec<ResponsibleRole>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub by_components: Vec<ByComponent>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remarks: Option<crate::primitives::MarkupMultiline>,
+}
+/**Builder for [`SspStatement`].
+
+Construct via [`SspStatement::builder()`], chain setters, then call [`SspStatementBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct SspStatementBuilder {
+    statement_id: Option<String>,
+    uuid: Option<uuid::Uuid>,
+    props: Vec<Property>,
+    links: Vec<Link>,
+    responsible_roles: Vec<ResponsibleRole>,
+    by_components: Vec<ByComponent>,
+    remarks: Option<crate::primitives::MarkupMultiline>,
+}
+impl SspStatementBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            statement_id: None,
+            uuid: None,
+            props: Vec::new(),
+            links: Vec::new(),
+            responsible_roles: Vec::new(),
+            by_components: Vec::new(),
+            remarks: None,
+        }
+    }
+}
+impl Default for SspStatementBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl SspStatementBuilder {
+    ///Set the `statement-id` field.
+    pub fn statement_id(mut self, v: impl Into<String>) -> Self {
+        self.statement_id = Some(v.into());
+        self
+    }
+    ///Set the `uuid` field.
+    pub fn uuid(mut self, v: impl Into<uuid::Uuid>) -> Self {
+        self.uuid = Some(v.into());
+        self
+    }
+    ///Append one entry to the `props` collection.
+    pub fn props(mut self, v: impl Into<Property>) -> Self {
+        self.props.push(v.into());
+        self
+    }
+    ///Append one entry to the `links` collection.
+    pub fn links(mut self, v: impl Into<Link>) -> Self {
+        self.links.push(v.into());
+        self
+    }
+    ///Append one entry to the `responsible-roles` collection.
+    pub fn responsible_roles(mut self, v: impl Into<ResponsibleRole>) -> Self {
+        self.responsible_roles.push(v.into());
+        self
+    }
+    ///Append one entry to the `by-components` collection.
+    pub fn by_components(mut self, v: impl Into<ByComponent>) -> Self {
+        self.by_components.push(v.into());
+        self
+    }
+    ///Set the `remarks` field.
+    pub fn remarks(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.remarks = Some(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`SspStatement`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<SspStatement, BuildError> {
+        let statement_id = self
+            .statement_id
+            .ok_or(BuildError::MissingField("statement-id"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        Ok(SspStatement {
+            statement_id,
+            uuid,
+            props: self.props,
+            links: self.links,
+            responsible_roles: self.responsible_roles,
+            by_components: self.by_components,
+            remarks: self.remarks,
+        })
+    }
+}
+impl SspStatement {
+    /// Return a new builder for this type.
+    pub fn builder() -> SspStatementBuilder {
+        SspStatementBuilder::new()
+    }
+}
 ///Describes a capability which may be inherited by a leveraging system.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Provided {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this provided entry elsewhere inthis or other OSCAL instances. The locally definedUUIDof theprovidedentry can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this provided entry elsewhere in this or other OSCAL instances. The locally defined UUID of the provided entry can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///An implementation statement that describes the aspects of the control or control statement implementation that can be provided to another system leveraging this system.
     pub description: crate::primitives::MarkupMultiline,
@@ -13827,17 +14902,17 @@ impl ProvidedBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `responsible-roles` field.
+    ///Append one entry to the `responsible-roles` collection.
     pub fn responsible_roles(mut self, v: impl Into<ResponsibleRole>) -> Self {
         self.responsible_roles.push(v.into());
         self
@@ -13853,12 +14928,10 @@ impl ProvidedBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Provided, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(Provided {
             uuid,
             description,
@@ -13879,7 +14952,7 @@ impl Provided {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Responsibility {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this responsibility elsewhere inthis or other OSCAL instances. The locally definedUUIDof theresponsibilitycan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this responsibility elsewhere in this or other OSCAL instances. The locally defined UUID of the responsibility can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -13948,17 +15021,17 @@ impl ResponsibilityBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `responsible-roles` field.
+    ///Append one entry to the `responsible-roles` collection.
     pub fn responsible_roles(mut self, v: impl Into<ResponsibleRole>) -> Self {
         self.responsible_roles.push(v.into());
         self
@@ -13974,12 +15047,10 @@ impl ResponsibilityBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Responsibility, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(Responsibility {
             uuid,
             provided_uuid: self.provided_uuid,
@@ -14015,7 +15086,7 @@ pub struct Export {
     pub provided: Vec<Provided>,
     ///Describes a control implementation responsibility imposed on a leveraging system.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub responsibility: Vec<Responsibility>,
+    pub responsibilities: Vec<Responsibility>,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remarks: Option<crate::primitives::MarkupMultiline>,
@@ -14030,7 +15101,7 @@ pub struct ExportBuilder {
     props: Vec<Property>,
     links: Vec<Link>,
     provided: Vec<Provided>,
-    responsibility: Vec<Responsibility>,
+    responsibilities: Vec<Responsibility>,
     remarks: Option<crate::primitives::MarkupMultiline>,
 }
 impl ExportBuilder {
@@ -14041,7 +15112,7 @@ impl ExportBuilder {
             props: Vec::new(),
             links: Vec::new(),
             provided: Vec::new(),
-            responsibility: Vec::new(),
+            responsibilities: Vec::new(),
             remarks: None,
         }
     }
@@ -14057,24 +15128,24 @@ impl ExportBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `provided` field.
+    ///Append one entry to the `provided` collection.
     pub fn provided(mut self, v: impl Into<Provided>) -> Self {
         self.provided.push(v.into());
         self
     }
-    ///Set the `responsibility` field.
-    pub fn responsibility(mut self, v: impl Into<Responsibility>) -> Self {
-        self.responsibility.push(v.into());
+    ///Append one entry to the `responsibilities` collection.
+    pub fn responsibilities(mut self, v: impl Into<Responsibility>) -> Self {
+        self.responsibilities.push(v.into());
         self
     }
     ///Set the `remarks` field.
@@ -14093,7 +15164,7 @@ impl ExportBuilder {
             props: self.props,
             links: self.links,
             provided: self.provided,
-            responsibility: self.responsibility,
+            responsibilities: self.responsibilities,
             remarks: self.remarks,
         })
     }
@@ -14108,7 +15179,7 @@ impl Export {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Inherited {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this inherited entry elsewhere inthis or other OSCAL instances. The locally definedUUIDof theinherited control implementationcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this inherited entry elsewhere in this or other OSCAL instances. The locally defined UUID of the inherited control implementation can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -14172,17 +15243,17 @@ impl InheritedBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `responsible-roles` field.
+    ///Append one entry to the `responsible-roles` collection.
     pub fn responsible_roles(mut self, v: impl Into<ResponsibleRole>) -> Self {
         self.responsible_roles.push(v.into());
         self
@@ -14193,12 +15264,10 @@ impl InheritedBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Inherited, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(Inherited {
             uuid,
             provided_uuid: self.provided_uuid,
@@ -14219,7 +15288,7 @@ impl Inherited {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Satisfied {
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this satisfied control implementation entry elsewhere inthis or other OSCAL instances. The locally definedUUIDof thecontrol implementationcan be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this satisfied control implementation entry elsewhere in this or other OSCAL instances. The locally defined UUID of the control implementation can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -14288,17 +15357,17 @@ impl SatisfiedBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `responsible-roles` field.
+    ///Append one entry to the `responsible-roles` collection.
     pub fn responsible_roles(mut self, v: impl Into<ResponsibleRole>) -> Self {
         self.responsible_roles.push(v.into());
         self
@@ -14314,12 +15383,10 @@ impl SatisfiedBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<Satisfied, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(Satisfied {
             uuid,
             responsibility_uuid: self.responsibility_uuid,
@@ -14341,9 +15408,9 @@ impl Satisfied {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct ByComponent {
-    ///Amachine-orientedidentifier reference to thecomponentthat is implementing a given control.
+    ///A machine-oriented identifier reference to the component that is implementing a given control.
     pub component_uuid: uuid::Uuid,
-    ///Amachine-oriented,globally uniqueidentifier withcross-instancescope that can be used to reference this by-component entry elsewhere inthis or other OSCAL instances. The locally definedUUIDof theby-componententry can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this by-component entry elsewhere in this or other OSCAL instances. The locally defined UUID of the by-component entry can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///An implementation statement that describes how a control or a control statement is implemented within the referenced system component.
     pub description: crate::primitives::MarkupMultiline,
@@ -14434,17 +15501,17 @@ impl ByComponentBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `set-parameters` field.
+    ///Append one entry to the `set-parameters` collection.
     pub fn set_parameters(mut self, v: impl Into<SetParameter>) -> Self {
         self.set_parameters.push(v.into());
         self
@@ -14459,17 +15526,17 @@ impl ByComponentBuilder {
         self.export = Some(v.into());
         self
     }
-    ///Set the `inherited` field.
+    ///Append one entry to the `inherited` collection.
     pub fn inherited(mut self, v: impl Into<Inherited>) -> Self {
         self.inherited.push(v.into());
         self
     }
-    ///Set the `satisfied` field.
+    ///Append one entry to the `satisfied` collection.
     pub fn satisfied(mut self, v: impl Into<Satisfied>) -> Self {
         self.satisfied.push(v.into());
         self
     }
-    ///Set the `responsible-roles` field.
+    ///Append one entry to the `responsible-roles` collection.
     pub fn responsible_roles(mut self, v: impl Into<ResponsibleRole>) -> Self {
         self.responsible_roles.push(v.into());
         self
@@ -14487,13 +15554,11 @@ impl ByComponentBuilder {
     pub fn build(self) -> ::core::result::Result<ByComponent, BuildError> {
         let component_uuid = self
             .component_uuid
-            .ok_or_else(|| BuildError::MissingField("required field `component-uuid` not set"))?;
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
+            .ok_or(BuildError::MissingField("component-uuid"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(ByComponent {
             component_uuid,
             uuid,
@@ -14520,7 +15585,7 @@ impl ByComponent {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct PlanOfActionAndMilestones {
-    ///Amachine-oriented,globally uniqueidentifier withinstancescope that can be used to reference this POA&M instance inthis OSCAL instance. This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with instancescope that can be used to reference this POA&M instance in this OSCAL instance. This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     pub uuid: uuid::Uuid,
     ///
     pub metadata: Metadata,
@@ -14614,22 +15679,22 @@ impl PlanOfActionAndMilestonesBuilder {
         self.local_definitions = Some(v.into());
         self
     }
-    ///Set the `observations` field.
+    ///Append one entry to the `observations` collection.
     pub fn observations(mut self, v: impl Into<Observation>) -> Self {
         self.observations.push(v.into());
         self
     }
-    ///Set the `risks` field.
+    ///Append one entry to the `risks` collection.
     pub fn risks(mut self, v: impl Into<Risk>) -> Self {
         self.risks.push(v.into());
         self
     }
-    ///Set the `findings` field.
+    ///Append one entry to the `findings` collection.
     pub fn findings(mut self, v: impl Into<Finding>) -> Self {
         self.findings.push(v.into());
         self
     }
-    ///Set the `poam-items` field.
+    ///Append one entry to the `poam-items` collection.
     pub fn poam_items(mut self, v: impl Into<PoamItem>) -> Self {
         self.poam_items.push(v.into());
         self
@@ -14645,12 +15710,8 @@ impl PlanOfActionAndMilestonesBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<PlanOfActionAndMilestones, BuildError> {
-        let uuid = self
-            .uuid
-            .ok_or_else(|| BuildError::MissingField("required field `uuid` not set"))?;
-        let metadata = self
-            .metadata
-            .ok_or_else(|| BuildError::MissingField("required field `metadata` not set"))?;
+        let uuid = self.uuid.ok_or(BuildError::MissingField("uuid"))?;
+        let metadata = self.metadata.ok_or(BuildError::MissingField("metadata"))?;
         Ok(PlanOfActionAndMilestones {
             uuid,
             metadata,
@@ -14671,11 +15732,146 @@ impl PlanOfActionAndMilestones {
         PlanOfActionAndMilestonesBuilder::new()
     }
 }
+///Allows components, and inventory-items to be defined within the POA&M for circumstances where no OSCAL-based SSP exists, or is not delivered with the POA&M.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct LocalDefinitions {
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub components: Vec<SystemComponent>,
+    ///
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub inventory_items: Vec<InventoryItem>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub assessment_assets: Option<AssessmentAssets>,
+    ///
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remarks: Option<crate::primitives::MarkupMultiline>,
+}
+/**Builder for [`LocalDefinitions`].
+
+Construct via [`LocalDefinitions::builder()`], chain setters, then call [`LocalDefinitionsBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct LocalDefinitionsBuilder {
+    components: Vec<SystemComponent>,
+    inventory_items: Vec<InventoryItem>,
+    assessment_assets: Option<AssessmentAssets>,
+    remarks: Option<crate::primitives::MarkupMultiline>,
+}
+impl LocalDefinitionsBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self {
+            components: Vec::new(),
+            inventory_items: Vec::new(),
+            assessment_assets: None,
+            remarks: None,
+        }
+    }
+}
+impl Default for LocalDefinitionsBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl LocalDefinitionsBuilder {
+    ///Append one entry to the `components` collection.
+    pub fn components(mut self, v: impl Into<SystemComponent>) -> Self {
+        self.components.push(v.into());
+        self
+    }
+    ///Append one entry to the `inventory-items` collection.
+    pub fn inventory_items(mut self, v: impl Into<InventoryItem>) -> Self {
+        self.inventory_items.push(v.into());
+        self
+    }
+    ///Set the `assessment-assets` field.
+    pub fn assessment_assets(mut self, v: impl Into<AssessmentAssets>) -> Self {
+        self.assessment_assets = Some(v.into());
+        self
+    }
+    ///Set the `remarks` field.
+    pub fn remarks(mut self, v: impl Into<crate::primitives::MarkupMultiline>) -> Self {
+        self.remarks = Some(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`LocalDefinitions`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<LocalDefinitions, BuildError> {
+        Ok(LocalDefinitions {
+            components: self.components,
+            inventory_items: self.inventory_items,
+            assessment_assets: self.assessment_assets,
+            remarks: self.remarks,
+        })
+    }
+}
+impl LocalDefinitions {
+    /// Return a new builder for this type.
+    pub fn builder() -> LocalDefinitionsBuilder {
+        LocalDefinitionsBuilder::new()
+    }
+}
+///Identifies the source of the finding, such as a tool or person.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct PoamItemOrigin {
+    ///
+    #[serde(default)]
+    pub actors: Vec<OriginActor>,
+}
+/**Builder for [`PoamItemOrigin`].
+
+Construct via [`PoamItemOrigin::builder()`], chain setters, then call [`PoamItemOriginBuilder::build()`].*/
+#[must_use]
+#[derive(Debug)]
+pub struct PoamItemOriginBuilder {
+    actors: Vec<OriginActor>,
+}
+impl PoamItemOriginBuilder {
+    /// Create an empty builder with all fields unset.
+    pub fn new() -> Self {
+        Self { actors: Vec::new() }
+    }
+}
+impl Default for PoamItemOriginBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl PoamItemOriginBuilder {
+    ///Append one entry to the `actors` collection.
+    pub fn actors(mut self, v: impl Into<OriginActor>) -> Self {
+        self.actors.push(v.into());
+        self
+    }
+    ///Consume the builder and return a fully constructed [`PoamItemOrigin`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BuildError::MissingField`] if any required field was not set.
+    pub fn build(self) -> ::core::result::Result<PoamItemOrigin, BuildError> {
+        Ok(PoamItemOrigin {
+            actors: self.actors,
+        })
+    }
+}
+impl PoamItemOrigin {
+    /// Return a new builder for this type.
+    pub fn builder() -> PoamItemOriginBuilder {
+        PoamItemOriginBuilder::new()
+    }
+}
 ///Relates the poam-item to referenced finding(s).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct RelatedFinding {
-    ///Amachine-orientedidentifier reference to a finding defined in the list of findings.
+    ///A machine-oriented identifier reference to a finding defined in the list of findings.
     pub finding_uuid: uuid::Uuid,
     ///
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -14723,7 +15919,7 @@ impl RelatedFindingBuilder {
     pub fn build(self) -> ::core::result::Result<RelatedFinding, BuildError> {
         let finding_uuid = self
             .finding_uuid
-            .ok_or_else(|| BuildError::MissingField("required field `finding-uuid` not set"))?;
+            .ok_or(BuildError::MissingField("finding-uuid"))?;
         Ok(RelatedFinding {
             finding_uuid,
             remarks: self.remarks,
@@ -14740,7 +15936,7 @@ impl RelatedFinding {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct PoamItem {
-    ///Amachine-oriented,globally uniqueidentifier withinstancescope that can be used to reference this POA&M item entry inthis OSCAL instance. This UUID should be assignedper-subject, which means it should be consistently used to identify the same subject across revisions of the document.
+    ///A machine-oriented, globally unique identifier with instance scope that can be used to reference this POA&M item entry in this OSCAL instance. This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub uuid: Option<uuid::Uuid>,
     ///The title or name for this POA&M item .
@@ -14755,10 +15951,10 @@ pub struct PoamItem {
     pub links: Vec<Link>,
     ///Identifies the source of the finding, such as a tool or person.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub origin: Vec<Origin>,
+    pub origins: Vec<PoamItemOrigin>,
     ///Relates the poam-item to referenced finding(s).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub related_finding: Vec<RelatedFinding>,
+    pub related_findings: Vec<RelatedFinding>,
     ///
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub related_observations: Vec<RelatedObservation>,
@@ -14780,8 +15976,8 @@ pub struct PoamItemBuilder {
     description: Option<crate::primitives::MarkupMultiline>,
     props: Vec<Property>,
     links: Vec<Link>,
-    origin: Vec<Origin>,
-    related_finding: Vec<RelatedFinding>,
+    origins: Vec<PoamItemOrigin>,
+    related_findings: Vec<RelatedFinding>,
     related_observations: Vec<RelatedObservation>,
     related_risks: Vec<AssociatedRisk>,
     remarks: Option<crate::primitives::MarkupMultiline>,
@@ -14795,8 +15991,8 @@ impl PoamItemBuilder {
             description: None,
             props: Vec::new(),
             links: Vec::new(),
-            origin: Vec::new(),
-            related_finding: Vec::new(),
+            origins: Vec::new(),
+            related_findings: Vec::new(),
             related_observations: Vec::new(),
             related_risks: Vec::new(),
             remarks: None,
@@ -14824,32 +16020,32 @@ impl PoamItemBuilder {
         self.description = Some(v.into());
         self
     }
-    ///Set the `props` field.
+    ///Append one entry to the `props` collection.
     pub fn props(mut self, v: impl Into<Property>) -> Self {
         self.props.push(v.into());
         self
     }
-    ///Set the `links` field.
+    ///Append one entry to the `links` collection.
     pub fn links(mut self, v: impl Into<Link>) -> Self {
         self.links.push(v.into());
         self
     }
-    ///Set the `origin` field.
-    pub fn origin(mut self, v: impl Into<Origin>) -> Self {
-        self.origin.push(v.into());
+    ///Append one entry to the `origins` collection.
+    pub fn origins(mut self, v: impl Into<PoamItemOrigin>) -> Self {
+        self.origins.push(v.into());
         self
     }
-    ///Set the `related-finding` field.
-    pub fn related_finding(mut self, v: impl Into<RelatedFinding>) -> Self {
-        self.related_finding.push(v.into());
+    ///Append one entry to the `related-findings` collection.
+    pub fn related_findings(mut self, v: impl Into<RelatedFinding>) -> Self {
+        self.related_findings.push(v.into());
         self
     }
-    ///Set the `related-observations` field.
+    ///Append one entry to the `related-observations` collection.
     pub fn related_observations(mut self, v: impl Into<RelatedObservation>) -> Self {
         self.related_observations.push(v.into());
         self
     }
-    ///Set the `related-risks` field.
+    ///Append one entry to the `related-risks` collection.
     pub fn related_risks(mut self, v: impl Into<AssociatedRisk>) -> Self {
         self.related_risks.push(v.into());
         self
@@ -14865,20 +16061,18 @@ impl PoamItemBuilder {
     ///
     /// Returns [`BuildError::MissingField`] if any required field was not set.
     pub fn build(self) -> ::core::result::Result<PoamItem, BuildError> {
-        let title = self
-            .title
-            .ok_or_else(|| BuildError::MissingField("required field `title` not set"))?;
+        let title = self.title.ok_or(BuildError::MissingField("title"))?;
         let description = self
             .description
-            .ok_or_else(|| BuildError::MissingField("required field `description` not set"))?;
+            .ok_or(BuildError::MissingField("description"))?;
         Ok(PoamItem {
             uuid: self.uuid,
             title,
             description,
             props: self.props,
             links: self.links,
-            origin: self.origin,
-            related_finding: self.related_finding,
+            origins: self.origins,
+            related_findings: self.related_findings,
             related_observations: self.related_observations,
             related_risks: self.related_risks,
             remarks: self.remarks,

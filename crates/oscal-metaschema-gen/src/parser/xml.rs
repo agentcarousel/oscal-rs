@@ -1,5 +1,4 @@
 //! Event-based OSCAL Metaschema XML parser.
-#![allow(clippy::pedantic, clippy::nursery)]
 //!
 //! Uses [`quick_xml::Reader`] in streaming mode to avoid loading large XML into
 //! memory. Each call to [`parse_file`] returns the definitions declared in one
@@ -127,23 +126,35 @@ impl<'src> MetaschemaParser<'src> {
                             self.short_name = self.read_text()?;
                         }
                         "define-assembly" => {
+                            let local = attr_value(&e, "scope").as_deref() == Some("local");
                             let def = self.parse_define_assembly(&e)?;
-                            let source = def.source.clone();
-                            let name = def.name.clone();
-                            // Only record in sources on first encounter; subsequent
-                            // re-definitions (from imported files) are deduplicated.
-                            if !db.assemblies.contains_key(&name) {
-                                db.assemblies.insert(name.clone(), def);
-                                db.sources.entry(source).or_default().push(name);
+                            let existing = db.assemblies.get(&def.name).map(|d| d.source.as_str());
+                            if let Some(key) =
+                                definition_key(&def.name, &def.source, local, existing, |k| {
+                                    db.assemblies.contains_key(k)
+                                })
+                            {
+                                db.sources
+                                    .entry(def.source.clone())
+                                    .or_default()
+                                    .push(key.clone());
+                                db.assemblies.insert(key, def);
                             }
                         }
                         "define-field" => {
+                            let local = attr_value(&e, "scope").as_deref() == Some("local");
                             let def = self.parse_define_field(&e)?;
-                            let source = def.source.clone();
-                            let name = def.name.clone();
-                            if !db.fields.contains_key(&name) {
-                                db.fields.insert(name.clone(), def);
-                                db.sources.entry(source).or_default().push(name);
+                            let existing = db.fields.get(&def.name).map(|d| d.source.as_str());
+                            if let Some(key) =
+                                definition_key(&def.name, &def.source, local, existing, |k| {
+                                    db.fields.contains_key(k)
+                                })
+                            {
+                                db.sources
+                                    .entry(def.source.clone())
+                                    .or_default()
+                                    .push(key.clone());
+                                db.fields.insert(key, def);
                             }
                         }
                         "define-flag" => {
@@ -179,7 +190,9 @@ impl<'src> MetaschemaParser<'src> {
             root_name: None,
             flags: Vec::new(),
             model: Vec::new(),
+            grouping: None,
             source: self.short_name.clone(),
+            rust_name: None,
         };
 
         loop {
@@ -189,14 +202,16 @@ impl<'src> MetaschemaParser<'src> {
                     "description" => def.description = self.read_inner_text()?,
                     "root-name" => def.root_name = Some(self.read_text()?),
                     "define-flag" => def.flags.push(self.parse_define_flag_instance(&e)?),
-                    "model" => def.model = self.parse_model()?,
+                    // A flag reference with children (constraints, remarks) is still a flag.
+                    "flag" => def.flags.push(self.parse_flag_ref_element(&e)?),
+                    "model" => def.model = self.parse_model_items("model")?,
                     _ => self.skip_element(&e)?,
                 },
-                Event::Empty(e) => {
-                    if local_name(&e) == "flag" {
-                        def.flags.push(self.parse_flag_ref(&e)?);
-                    }
-                }
+                Event::Empty(e) => match local_name(&e).as_str() {
+                    "flag" => def.flags.push(self.parse_flag_ref(&e)?),
+                    "group-as" => def.grouping = parse_group_as(&e),
+                    _ => {}
+                },
                 Event::End(e) if local_name_end(&e) == "define-assembly" => break,
                 Event::End(_) | Event::Eof => break,
                 _ => {}
@@ -232,7 +247,9 @@ impl<'src> MetaschemaParser<'src> {
             as_type,
             flags: Vec::new(),
             json_value_key: None,
+            grouping: None,
             source: self.short_name.clone(),
+            rust_name: None,
         };
 
         loop {
@@ -242,13 +259,15 @@ impl<'src> MetaschemaParser<'src> {
                     "description" => def.description = self.read_inner_text()?,
                     "json-value-key" => def.json_value_key = Some(self.read_text()?),
                     "define-flag" => def.flags.push(self.parse_define_flag_instance(&e)?),
+                    // A flag reference with children (constraints, remarks) is still a flag.
+                    "flag" => def.flags.push(self.parse_flag_ref_element(&e)?),
                     _ => self.skip_element(&e)?,
                 },
-                Event::Empty(e) => {
-                    if local_name(&e) == "flag" {
-                        def.flags.push(self.parse_flag_ref(&e)?);
-                    }
-                }
+                Event::Empty(e) => match local_name(&e).as_str() {
+                    "flag" => def.flags.push(self.parse_flag_ref(&e)?),
+                    "group-as" => def.grouping = parse_group_as(&e),
+                    _ => {}
+                },
                 Event::End(e) if local_name_end(&e) == "define-field" => break,
                 Event::End(_) | Event::Eof => break,
                 _ => {}
@@ -337,9 +356,32 @@ impl<'src> MetaschemaParser<'src> {
         })
     }
 
+    /// Parse a non-empty `<flag ref="...">`. Its children can rename the flag in
+    /// JSON with `<use-name>` (for example `subject-type` becomes `type`); other
+    /// children such as constraints are skipped.
+    fn parse_flag_ref_element(&mut self, start: &BytesStart<'_>) -> anyhow::Result<FlagInstance> {
+        let mut inst = self.parse_flag_ref(start)?;
+        loop {
+            match self.reader.read_event()? {
+                Event::Start(e) if local_name(&e) == "use-name" => inst.name = self.read_text()?,
+                Event::Start(e) => self.skip_element(&e)?,
+                Event::End(e) if local_name_end(&e) == "flag" => break,
+                Event::End(_) | Event::Eof => break,
+                _ => {}
+            }
+        }
+        Ok(inst)
+    }
+
     // ── Model parser ──────────────────────────────────────────────────────────
 
-    fn parse_model(&mut self) -> anyhow::Result<Vec<ModelItem>> {
+    /// Parse the children of a `<model>` (or a `<choice>` nested in one) until
+    /// the closing `</{end_tag}>`.
+    ///
+    /// `<model>` and `<choice>` share one grammar: assembly/field references,
+    /// inline `<define-assembly>`/`<define-field>` definitions, and (inside a
+    /// model) nested `<choice>` blocks.
+    fn parse_model_items(&mut self, end_tag: &str) -> anyhow::Result<Vec<ModelItem>> {
         let mut items = Vec::new();
         loop {
             match self.reader.read_event()? {
@@ -349,31 +391,25 @@ impl<'src> MetaschemaParser<'src> {
                     )),
                     "field" => items.push(ModelItem::FieldRef(self.parse_model_ref(&e, "field")?)),
                     "define-assembly" => {
-                        let min = attr_value(&e, "min-occurs");
-                        let max = attr_value(&e, "max-occurs");
-                        let card = Cardinality::from_min_max(min.as_deref(), max.as_deref());
+                        let card = cardinality_of(&e);
                         items.push(ModelItem::InlineAssembly(
                             self.parse_define_assembly(&e)?,
                             card,
                         ));
                     }
                     "define-field" => {
-                        let min = attr_value(&e, "min-occurs");
-                        let max = attr_value(&e, "max-occurs");
-                        let card = Cardinality::from_min_max(min.as_deref(), max.as_deref());
+                        let card = cardinality_of(&e);
                         items.push(ModelItem::InlineField(self.parse_define_field(&e)?, card));
                     }
-                    "choice" => items.push(ModelItem::Choice(self.parse_choice()?)),
+                    "choice" => items.push(ModelItem::Choice(self.parse_model_items("choice")?)),
                     _ => self.skip_element(&e)?,
                 },
                 Event::Empty(e) => match local_name(&e).as_str() {
-                    "assembly" => {
-                        items.push(ModelItem::AssemblyRef(self.parse_model_ref_empty(&e)?))
-                    }
-                    "field" => items.push(ModelItem::FieldRef(self.parse_model_ref_empty(&e)?)),
+                    "assembly" => items.push(ModelItem::AssemblyRef(model_ref_from_attrs(&e)?)),
+                    "field" => items.push(ModelItem::FieldRef(model_ref_from_attrs(&e)?)),
                     _ => {}
                 },
-                Event::End(e) if local_name_end(&e) == "model" => break,
+                Event::End(e) if local_name_end(&e) == end_tag => break,
                 Event::End(_) | Event::Eof => break,
                 _ => {}
             }
@@ -382,22 +418,9 @@ impl<'src> MetaschemaParser<'src> {
     }
 
     /// Parse a non-empty `<assembly>` or `<field>` model reference (has children
-    /// like `<group-as>` or `<remarks>`).
+    /// like `<group-as>` or `<use-name>`).
     fn parse_model_ref(&mut self, start: &BytesStart<'_>, tag: &str) -> anyhow::Result<ModelRef> {
-        let name = require_attr(start, "ref")?;
-        let use_name_attr = attr_value(start, "use-name");
-        let min = attr_value(start, "min-occurs");
-        let max = attr_value(start, "max-occurs");
-        let cardinality = Cardinality::from_min_max(min.as_deref(), max.as_deref());
-
-        let mut mr = ModelRef {
-            name,
-            use_name: use_name_attr,
-            cardinality,
-            grouping: None,
-            description: String::new(),
-        };
-
+        let mut mr = model_ref_from_attrs(start)?;
         loop {
             match self.reader.read_event()? {
                 Event::Empty(e) if local_name(&e) == "group-as" => {
@@ -413,54 +436,6 @@ impl<'src> MetaschemaParser<'src> {
             }
         }
         Ok(mr)
-    }
-
-    /// Parse a self-closing `<assembly ref="..."/>` or `<field ref="..."/>`.
-    fn parse_model_ref_empty(&self, e: &BytesStart<'_>) -> anyhow::Result<ModelRef> {
-        let name = require_attr(e, "ref")?;
-        let use_name = attr_value(e, "use-name");
-        let min = attr_value(e, "min-occurs");
-        let max = attr_value(e, "max-occurs");
-        let cardinality = Cardinality::from_min_max(min.as_deref(), max.as_deref());
-        Ok(ModelRef {
-            name,
-            use_name,
-            cardinality,
-            grouping: None,
-            description: String::new(),
-        })
-    }
-
-    // ── Choice block ──────────────────────────────────────────────────────────
-
-    fn parse_choice(&mut self) -> anyhow::Result<Vec<ModelItem>> {
-        let mut items = Vec::new();
-        loop {
-            match self.reader.read_event()? {
-                Event::Start(e) => match local_name(&e).as_str() {
-                    "assembly" => items.push(ModelItem::AssemblyRef(
-                        self.parse_model_ref(&e, "assembly")?,
-                    )),
-                    "field" => items.push(ModelItem::FieldRef(self.parse_model_ref(&e, "field")?)),
-                    "define-field" => items.push(ModelItem::InlineField(
-                        self.parse_define_field(&e)?,
-                        Cardinality::Optional,
-                    )),
-                    _ => self.skip_element(&e)?,
-                },
-                Event::Empty(e) => match local_name(&e).as_str() {
-                    "assembly" => {
-                        items.push(ModelItem::AssemblyRef(self.parse_model_ref_empty(&e)?))
-                    }
-                    "field" => items.push(ModelItem::FieldRef(self.parse_model_ref_empty(&e)?)),
-                    _ => {}
-                },
-                Event::End(e) if local_name_end(&e) == "choice" => break,
-                Event::End(_) | Event::Eof => break,
-                _ => {}
-            }
-        }
-        Ok(items)
     }
 
     // ── Text helpers ──────────────────────────────────────────────────────────
@@ -550,6 +525,37 @@ fn local_name_end(e: &quick_xml::events::BytesEnd<'_>) -> String {
     String::from_utf8_lossy(raw.as_ref()).into_owned()
 }
 
+/// The IR key for a top-level definition, or `None` when it duplicates one
+/// already recorded (the same definition re-read through an import).
+///
+/// A `scope="local"` definition is visible only in its own metaschema, so two
+/// modules may define different assemblies with the same name (the component
+/// and SSP models both define `statement`). The first keeps the bare name; a
+/// later local definition from another module is keyed `name@source`, and
+/// references from that module resolve to it first (see [`qualified_key`]).
+fn definition_key(
+    name: &str,
+    source: &str,
+    local: bool,
+    existing_source: Option<&str>,
+    taken: impl Fn(&str) -> bool,
+) -> Option<String> {
+    match existing_source {
+        None => Some(name.to_owned()),
+        Some(existing) if local && existing != source => {
+            let key = qualified_key(name, source);
+            (!taken(&key)).then_some(key)
+        }
+        Some(_) => None,
+    }
+}
+
+/// The key of a module-local definition that shares its name with another
+/// module's definition.
+pub(crate) fn qualified_key(name: &str, source: &str) -> String {
+    format!("{name}@{source}")
+}
+
 fn attr_value(e: &BytesStart<'_>, key: &str) -> Option<String> {
     e.attributes()
         .filter_map(|a| a.ok())
@@ -572,6 +578,25 @@ fn require_attr(e: &BytesStart<'_>, key: &str) -> anyhow::Result<String> {
     })
 }
 
+/// Cardinality from an element's `min-occurs` / `max-occurs` attributes.
+fn cardinality_of(e: &BytesStart<'_>) -> Cardinality {
+    let min = attr_value(e, "min-occurs");
+    let max = attr_value(e, "max-occurs");
+    Cardinality::from_min_max(min.as_deref(), max.as_deref())
+}
+
+/// A model reference built from the attributes of an `<assembly>` / `<field>`
+/// element; children (`<group-as>`, `<use-name>`) are filled in by the caller.
+fn model_ref_from_attrs(e: &BytesStart<'_>) -> anyhow::Result<ModelRef> {
+    Ok(ModelRef {
+        name: require_attr(e, "ref")?,
+        use_name: attr_value(e, "use-name"),
+        cardinality: cardinality_of(e),
+        grouping: None,
+        description: String::new(),
+    })
+}
+
 fn parse_group_as(e: &BytesStart<'_>) -> Option<GroupingConfig> {
     let name = attr_value(e, "name")?;
     let in_json = attr_value(e, "in-json")
@@ -584,6 +609,30 @@ fn parse_group_as(e: &BytesStart<'_>) -> Option<GroupingConfig> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn flag_refs_with_children_keep_their_use_name() {
+        let xml = r#"<METASCHEMA>
+            <short-name>example</short-name>
+            <define-assembly name="subject-reference">
+                <flag ref="subject-uuid" required="yes"/>
+                <flag ref="subject-type" required="yes">
+                    <use-name>type</use-name>
+                    <constraint><allowed-values><enum value="party">A party.</enum></allowed-values></constraint>
+                </flag>
+            </define-assembly>
+        </METASCHEMA>"#;
+        let mut db = IrDb::default();
+        MetaschemaParser::new(xml, Path::new("example.xml"))
+            .parse_root(&mut db)
+            .unwrap();
+        let flags: Vec<(&str, bool)> = db.assemblies["subject-reference"]
+            .flags
+            .iter()
+            .map(|f| (f.name.as_str(), f.required))
+            .collect();
+        assert_eq!(flags, vec![("subject-uuid", true), ("type", true)]);
+    }
 
     #[test]
     fn reads_xml_references_with_surrounding_whitespace() {
