@@ -4,17 +4,16 @@
 [![docs.rs](https://docs.rs/oscal/badge.svg)](https://docs.rs/oscal)
 [![CI](https://github.com/agentcarousel/oscal-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/agentcarousel/oscal-rs/actions/workflows/ci.yml)
 
-Rust types for the [OSCAL](https://pages.nist.gov/OSCAL/) (Open Security Controls Assessment
-Language) data models, generated directly from the official [NIST OSCAL Metaschema][ms].
+`oscal` is a Rust library for working with OSCAL JSON. Version 0.2 targets
+[NIST OSCAL 1.2.3][release], including the Control Mapping model. Use it to read
+and write OSCAL documents and look up controls in embedded catalogs.
 
-[ms]: https://pages.nist.gov/OSCAL/
+[release]: https://github.com/usnistgov/OSCAL/releases/tag/v1.2.3
 
-## What is OSCAL?
-
-OSCAL is an XML/JSON schema standard published by NIST for expressing security control catalogs,
-component descriptions, system security plans, and assessment results in machine-readable form.
-It is the required format for FedRAMP authorizations and is widely used in CMMC, HIPAA, and
-enterprise GRC tooling.
+OSCAL is a NIST standard for exchanging security and compliance information. A
+catalog lists controls. A plan records what will be assessed, and results record
+what the assessment found. A system security plan describes the system and its
+controls.
 
 ## How types are generated
 
@@ -31,8 +30,8 @@ enterprise GRC tooling.
   crates/oscal/src/generated/types.rs  ← checked in
 ```
 
-When NIST updates the schema, run `cargo run -p oscal-metaschema-gen` to regenerate. A weekly
-CI workflow opens a pull request automatically when the upstream schema changes.
+The generator reads the checked-in Metaschemas. The weekly workflow checks the
+latest stable NIST tag and proposes an update when the release inputs change.
 
 ## Quick Start
 
@@ -56,6 +55,28 @@ fn main() -> Result<(), String> {
     Ok(())
 }
 ```
+
+### Read your own catalog
+
+```rust
+use oscal::load_catalog_from_str;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let json = std::fs::read_to_string("catalog.json")?;
+    let catalog = load_catalog_from_str(&json)?;
+    if let Some(control) = catalog.find_control("ac-2") {
+        println!("{}", control.title);
+    }
+    Ok(())
+}
+```
+
+For other models, deserialize the object under the OSCAL root key into the
+corresponding type in `oscal::generated::types`. For example, deserialize
+`mapping-collection` into `oscal::MappingCollection`. Use `oscal::OSCAL_VERSION`
+to look up the model version targeted by the library. For conformance checks,
+validate the complete file with its [NIST JSON schema][release] and check its
+references to other documents.
 
 ## Embedded Catalogs
 
@@ -111,6 +132,40 @@ OSCAL's rich data types map to Rust types that carry semantic meaning:
 bash scripts/update-metaschemas.sh v1.2.3
 cargo test --all-features
 ```
+
+## Releasing the crate
+
+For the one-time setup, register `oscal` for [crates.io Trusted Publishing][trusted]
+with repository `agentcarousel/oscal-rs`, workflow `release.yml`, and environment
+`release`. Create that environment in GitHub. If it requires approval, a
+reviewer must approve the publish job after the checks pass.
+
+For each release:
+
+1. Update the version in `crates/oscal/Cargo.toml` and add a changelog entry.
+   Run `cargo fmt --all --check`, `cargo test --all-features`,
+   `cargo clippy --all-targets --all-features -- -D warnings`, and
+   `cargo package -p oscal` from a clean release commit.
+2. Open the release PR, wait for CI, and merge it into `main`.
+3. Tag the merged release commit with the matching stable tag. For 0.2.0, set
+   `release_commit` to the merged PR commit SHA, then run:
+
+   ```bash
+   git fetch origin main
+   git tag -a v0.2.0 "$release_commit" -m "oscal 0.2.0"
+   git push origin refs/tags/v0.2.0
+   ```
+
+   Until Trusted Publishing is configured, a maintainer can instead run
+   `cargo publish -p oscal` from a clean checkout of the tagged commit.
+
+4. Watch the **Publish oscal** workflow in GitHub Actions. It checks the tag,
+   reruns CI on that commit, audits the dependencies and verifies the crate
+   package. The publish job receives a short-lived crates.io token after those
+   checks pass. Confirm the version appears on [crates.io][crate].
+
+[trusted]: https://crates.io/docs/trusted-publishing
+[crate]: https://crates.io/crates/oscal
 
 ## Contributing
 

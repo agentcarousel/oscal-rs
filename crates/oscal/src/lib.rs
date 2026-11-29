@@ -1,10 +1,17 @@
 //! OSCAL (Open Security Controls Assessment Language) Rust types.
 //!
-//! Types are generated from the official [NIST OSCAL Metaschema][ms] and cover
-//! all eight OSCAL 1.2.3 document models. Embedded community catalogs for AI
-//! governance and security frameworks are available via [`catalogs`].
+//! Read and write OSCAL JSON with Rust types generated from the
+//! [NIST OSCAL 1.2.3 Metaschemas][release]. The crate covers the eight document
+//! models, including [`MappingCollection`] for Control Mapping.
 //!
-//! [ms]: https://pages.nist.gov/OSCAL/
+//! Use [`load_catalog`] for an embedded community catalog or
+//! [`load_catalog_from_str`] to read a complete catalog JSON document.
+//! For another model, deserialize the object under its OSCAL root key into
+//! the corresponding type in [`generated::types`]. For a conformance check,
+//! validate the complete JSON document with the NIST schema for its model and
+//! review references to other OSCAL documents.
+//!
+//! [release]: https://github.com/usnistgov/OSCAL/releases/tag/v1.2.3
 //!
 //! # Quick start
 //!
@@ -54,13 +61,11 @@ pub fn load_catalog(name: &str) -> Result<Catalog, String> {
 
 /// Parse an OSCAL catalog document from a JSON string.
 ///
-/// Unlike [`load_catalog`], this accepts any OSCAL catalog JSON, not just the
-/// catalogs embedded in this crate — use it to load catalogs read from disk,
-/// a network call, or any other external source.
+/// Accepts a complete JSON document with a top-level `catalog` key.
+/// Use the matching NIST JSON schema to validate the document's constraints.
 ///
 /// # Errors
-///
-/// Returns an error string if `json` is not a valid OSCAL catalog document.
+/// Returns an error string if Serde cannot deserialize the document as a catalog.
 pub fn load_catalog_from_str(json: &str) -> Result<Catalog, String> {
     let doc: CatalogDoc =
         serde_json::from_str(json).map_err(|e| format!("catalog parse error: {e}"))?;

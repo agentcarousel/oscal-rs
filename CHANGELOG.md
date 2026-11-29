@@ -4,6 +4,8 @@
 
 ## 0.2.0 — 2026-11-29
 
+- Gate publishing on CI, RustSec dependency checks and package verification.
+- Update the Metaschema generator to the patched quick-xml 0.41 release.
 - Generate Rust models from OSCAL 1.2.3, including the Control Mapping model.
 - Regenerate from stable NIST release tags. Export the model version as `OSCAL_VERSION`.
 - Remove the deprecated `GroupChoice1` enum. Use the group’s `groups` and `controls` fields.
