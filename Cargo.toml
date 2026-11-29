@@ -26,7 +26,7 @@ chrono      = { version = "0.4",  features = ["serde"] }
 url         = { version = "2",    features = ["serde"] }
 
 # generator (oscal-metaschema-gen)
-quick-xml   = { version = "0.37", features = ["serialize"] }
+quick-xml   = "0.41"
 quote       = "1"
 syn         = { version = "2",    features = ["full"] }
 proc-macro2 = "1"

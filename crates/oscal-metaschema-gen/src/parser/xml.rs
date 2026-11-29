@@ -25,6 +25,7 @@ use std::{
 
 use anyhow::Context;
 use quick_xml::{
+    escape::unescape,
     events::{BytesStart, Event},
     Reader,
 };
@@ -105,8 +106,7 @@ struct MetaschemaParser<'src> {
 
 impl<'src> MetaschemaParser<'src> {
     fn new(src: &'src str, _path: &Path) -> Self {
-        let mut reader = Reader::from_str(src);
-        reader.config_mut().trim_text(true);
+        let reader = Reader::from_str(src);
         Self {
             reader,
             short_name: String::new(),
@@ -470,7 +470,11 @@ impl<'src> MetaschemaParser<'src> {
         let mut buf = String::new();
         loop {
             match self.reader.read_event()? {
-                Event::Text(t) => buf.push_str(&t.unescape()?),
+                Event::Text(t) => buf.push_str(&t.decode()?),
+                Event::GeneralRef(reference) => {
+                    let escaped = format!("&{};", reference.decode()?);
+                    buf.push_str(&unescape(&escaped)?);
+                }
                 Event::CData(c) => {
                     if let Ok(s) = std::str::from_utf8(&c) {
                         buf.push_str(s);
@@ -489,7 +493,11 @@ impl<'src> MetaschemaParser<'src> {
         let mut depth: u32 = 0;
         loop {
             match self.reader.read_event()? {
-                Event::Text(t) => buf.push_str(&t.unescape()?),
+                Event::Text(t) => buf.push_str(&t.decode()?),
+                Event::GeneralRef(reference) => {
+                    let escaped = format!("&{};", reference.decode()?);
+                    buf.push_str(&unescape(&escaped)?);
+                }
                 Event::CData(c) => {
                     if let Ok(s) = std::str::from_utf8(&c) {
                         buf.push_str(s);
@@ -549,7 +557,10 @@ fn attr_value(e: &BytesStart<'_>, key: &str) -> Option<String> {
             let k = a.key.local_name();
             k.as_ref() == key.as_bytes()
         })
-        .and_then(|a| a.unescape_value().ok().map(|v| v.into_owned()))
+        .and_then(|a| {
+            let value = std::str::from_utf8(&a.value).ok()?;
+            unescape(value).ok().map(|v| v.into_owned())
+        })
 }
 
 fn require_attr(e: &BytesStart<'_>, key: &str) -> anyhow::Result<String> {
@@ -568,4 +579,27 @@ fn parse_group_as(e: &BytesStart<'_>) -> Option<GroupingConfig> {
         .map(JsonGrouping::from_str)
         .unwrap_or(JsonGrouping::SingletonOrArray);
     Some(GroupingConfig { name, in_json })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_xml_references_with_surrounding_whitespace() {
+        let xml = r#"<METASCHEMA>
+            <short-name>example</short-name>
+            <define-assembly name="controls">
+                <formal-name>Search &amp; Review</formal-name>
+                <description>Read &lt;input&gt; and <em>check</em> &#x2713;.</description>
+            </define-assembly>
+        </METASCHEMA>"#;
+        let mut db = IrDb::default();
+        MetaschemaParser::new(xml, Path::new("example.xml"))
+            .parse_root(&mut db)
+            .unwrap();
+        let controls = &db.assemblies["controls"];
+        assert_eq!(controls.formal_name, "Search & Review");
+        assert_eq!(controls.description, "Read <input> and check ✓.");
+    }
 }
