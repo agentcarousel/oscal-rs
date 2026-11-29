@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <METASCHEMA xmlns="http://csrc.nist.gov/ns/oscal/metaschema/1.0">
     <schema-name>OSCAL Assessment Plan Model</schema-name>
-    <schema-version>1.2.2</schema-version>
+    <schema-version>1.2.3</schema-version>
     <short-name>oscal-ap</short-name>
     <namespace>http://csrc.nist.gov/ns/oscal/1.0</namespace>
     <json-base-uri>http://csrc.nist.gov/ns/oscal</json-base-uri>
@@ -21,7 +21,8 @@
         <define-flag name="uuid" required="yes" as-type="uuid">
             <formal-name>Assessment Plan Universally Unique Identifier</formal-name>
             <!-- Identifier Declaration -->
-            <description>A <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#machine-oriented">machine-oriented</a>, <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#globally-unique">globally unique</a> identifier with <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#cross-instance">cross-instance</a> scope that can be used to reference this assessment plan in <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#ap-identifiers">this or other OSCAL instances</a>. The locally defined <em>UUID</em> of the <code>assessment plan</code> can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#consistency">per-subject</a>, which means it should be consistently used to identify the same subject across revisions of the document.</description>
+            <description>A <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#machine-oriented">machine-oriented</a>, <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#globally-unique">globally unique</a> identifier with <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#cross-instance">cross-instance</a> scope that can be used to reference this assessment plan in <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#ap-identifiers">this or other OSCAL instances</a>.
+The locally defined <em>UUID</em> of the <code>assessment plan</code> can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned <a href="https://pages.nist.gov/OSCAL/concepts/identifier-use/#consistency">per-subject</a>, which means it should be consistently used to identify the same subject across revisions of the document.</description>
         </define-flag>
         <model>
             <assembly ref="metadata" min-occurs="1" max-occurs="1"/>
@@ -60,7 +61,6 @@
                         <use-name>objectives-and-methods</use-name>
                         <group-as name="objectives-and-methods" in-json="ARRAY"/>
                     </assembly>
-
                     <!-- CHANGED: implemented new model -->
                     <assembly ref="activity" min-occurs="0" max-occurs="unbounded">
                         <group-as name="activities" in-json="ARRAY"/>
@@ -110,9 +110,7 @@
             <assembly ref="assessment-assets" min-occurs="0" max-occurs="1">
                 <!-- CHANGED: "assets" to "assessment-assets" -->
             </assembly>
-
             <!-- CHANGED: removed "assessment-actions" merging with "tasks" -->
-
             <!-- CHANGED: Moved "schedule" to top level (from assessment-activities), and changed model to "task" -->
             <assembly ref="task" min-occurs="0" max-occurs="unbounded">
                 <group-as name="tasks" in-json="ARRAY"/>
@@ -131,5 +129,4 @@
         </constraint>
         -->
     </define-assembly>
-
 </METASCHEMA>

@@ -1,6 +1,5 @@
-//! `oscal-metaschema-gen` — generates `crates/oscal/src/generated/*.rs` from the
-#![allow(clippy::all, clippy::pedantic, clippy::nursery)]
-//! NIST OSCAL Metaschema XML files in `metaschemas/`.
+//! `oscal-metaschema-gen` — generates `crates/oscal/src/generated/types.rs` from
+//! the NIST OSCAL Metaschema XML files in `metaschemas/`.
 //!
 //! # Usage
 //!
@@ -11,6 +10,9 @@
 //!   --metaschema-dir ./metaschemas \
 //!   --output-dir ./crates/oscal/src/generated
 //! ```
+
+// Internal build tool (`publish = false`); pedantic lints are not enforced here.
+#![allow(clippy::all, clippy::pedantic, clippy::nursery)]
 
 mod codegen;
 mod ir;

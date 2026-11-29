@@ -1,6 +1,8 @@
 //! Code generation: converts the [`IrDb`] into Rust source files.
 pub mod builders;
 pub mod emit;
+pub mod fields;
+pub mod names;
 pub mod serde_attrs;
 pub mod structs;
 
@@ -29,8 +31,11 @@ pub fn generate_all(db: &IrDb) -> anyhow::Result<Vec<(String, TokenStream)>> {
     let mut seen = std::collections::HashSet::new();
     all_names.retain(|n| seen.insert(n.clone()));
 
+    // Resolve unique struct names before emitting anything.
+    let mut db = db.clone();
+    names::assign_type_names(&mut db);
     let tokens =
-        structs::gen_module("types", &all_names, db).context("codegen failed for types module")?;
+        structs::gen_module("types", &all_names, &db).context("codegen failed for types module")?;
 
     Ok(vec![("types".to_owned(), tokens)])
 }
